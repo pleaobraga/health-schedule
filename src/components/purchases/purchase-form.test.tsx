@@ -740,9 +740,7 @@ describe('PurchaseForm', () => {
     expect(
       screen.queryByTestId('purchase-date-input-popover'),
     ).not.toBeInTheDocument()
-    expect(screen.getByTestId('purchase-date-input-trigger')).toHaveTextContent(
-      '12/11/2026',
-    )
+    expect(screen.getByTestId('purchase-date-input-text')).toHaveValue('12/11/2026')
 
     // Pick Category via Select popover
     fireEvent.click(screen.getByTestId('purchase-category-select-trigger'))

@@ -290,7 +290,7 @@ Uses `HashRouter` with `<Routes>` (`#/...`):
    - Select options contain only the name, without explanations in parentheses.
    - A violated required field turns red through one shared style in `src/index.css`: `:user-invalid` for native `required`, and `aria-invalid` for app validation, set from the same condition as the error message. `DatePicker` takes `invalid`, and `Select` forwards `aria-invalid` to its visible trigger.
    - `src/components/required-fields.test.tsx` covers these rules.
-   - Date fields always use `DatePicker` from `src/components/ui/date-picker.tsx`, the shadcn date picker (`Popover` + `Calendar`, built on `radix-ui` and `react-day-picker`). Never use a native `type="date"` or write another calendar; ESLint blocks native date inputs everywhere except that file.
+   - Date fields always use `DatePicker` from `src/components/ui/date-picker.tsx`, the shadcn date picker (`Popover` + `Calendar`, built on `radix-ui` and `react-day-picker`), where the date can also be typed. It reports a date only when complete and valid, and leaving the field returns to the last valid one. Never use a native `type="date"` or write another calendar; ESLint blocks native date inputs everywhere except that file.
    - Time fields use the native `<input type="time">` with the same classes as the day events field in `day-events-modal.tsx`.
    - shadcn components are copied by hand into `src/components/ui/`, following this project's conventions. Their tokens (`--popover`, `--primary`, and so on) live in `src/index.css`, mapped to the slate and emerald palette. There is no `components.json`, so the shadcn CLI is not used.
 6. **Calendar Cell Parity**:

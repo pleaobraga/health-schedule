@@ -100,6 +100,42 @@ test('a purchase belongs to its month', async ({ page }) => {
   await expect(cardOf(page, 'E2E Junho')).toBeVisible()
 })
 
+test('a typed date decides the month of the purchase', async ({ page }) => {
+  await page.getByTestId('purchases-new-button').click()
+  const form = page.getByTestId('purchase-form-modal')
+  const date = form.getByTestId('purchase-date-input-text')
+
+  await date.fill('')
+  await date.pressSequentially('20072026')
+  await expect(date).toHaveValue('20/07/2026')
+
+  await form.getByTestId('purchase-amount-input').fill('40,00')
+  await form.getByTestId('purchase-description-input').fill('E2E Julho')
+  await form.getByTestId('purchase-add-line').click()
+  await form.getByTestId('purchase-line-name-0').fill('E2E Seringa')
+  await form.getByTestId('purchase-line-amount-0').fill('40,00')
+  await form.getByTestId('purchase-submit').click()
+  await expect(form).toBeHidden()
+
+  await expect(cardOf(page, 'E2E Julho')).toHaveCount(0)
+
+  await page.getByTestId('purchases-next-month').click()
+  await expect(cardOf(page, 'E2E Julho')).toBeVisible()
+})
+
+test('an impossible typed date never reaches the form', async ({ page }) => {
+  await page.getByTestId('purchases-new-button').click()
+  const date = page.getByTestId('purchase-date-input-text')
+
+  await date.fill('')
+  await date.pressSequentially('31022026')
+  await expect(date).toHaveAttribute('aria-invalid', 'true')
+
+  await page.getByTestId('purchase-description-input').click()
+
+  await expect(date).toHaveValue('')
+})
+
 test('filters by category, then clears the filter', async ({ page }) => {
   await registerPurchase(page, {
     description: 'E2E Remédios',

@@ -101,7 +101,9 @@
     "saveCloudError": "Schedule saved on this device, but it could not be synced with the cloud."
   },
   "datePicker": {
-    "placeholder": "Pick a date",
+    "placeholder": "mm/dd/yyyy",
+    "typeDate": "Type the date",
+    "openCalendar": "Open calendar",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "today": "Today"

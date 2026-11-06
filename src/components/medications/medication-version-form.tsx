@@ -381,7 +381,6 @@ export function MedicationVersionForm({
                   data-testid="medication-form-effective-date-input"
                   value={effectiveDate}
                   invalid={hasDateError}
-                  placeholder={t('medications:form.effectiveDatePlaceholder')}
                   onChange={(val) => {
                     setEffectiveDate(val)
                     clearErrors()

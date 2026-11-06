@@ -101,7 +101,9 @@
     "saveCloudError": "Escala salva neste dispositivo, mas não foi possível sincronizar com a nuvem."
   },
   "datePicker": {
-    "placeholder": "Selecione uma data",
+    "placeholder": "dd/mm/aaaa",
+    "typeDate": "Digite a data",
+    "openCalendar": "Abrir calendário",
     "previousMonth": "Mês anterior",
     "nextMonth": "Próximo mês",
     "today": "Hoje"

@@ -1,13 +1,14 @@
 import { format } from 'date-fns'
 import { enUS, ptBR } from 'date-fns/locale'
-import { Calendar as CalendarIcon, ChevronDown } from 'lucide-react'
-import { useRef, useState } from 'react'
+import { Calendar as CalendarIcon } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-
 import { Calendar } from './calendar'
-import { Popover, PopoverContent, PopoverTrigger } from './popover'
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from './popover'
 import { cn } from '../../utils/cn'
+
+import type { ChangeEvent } from 'react'
 
 export interface DatePickerProps {
   id?: string
@@ -42,8 +43,33 @@ function parseIsoDateLocal(value: string): Date | undefined {
   return parsed
 }
 
+const TYPED_DATE_LENGTH = 10
+
+function onlyDigits(text: string): string {
+  return text.replace(/\D/g, '').slice(0, 8)
+}
+
+/** Turns typed digits into `dd/mm/yyyy` or `mm/dd/yyyy`: the slashes sit in the same places. */
+function maskTypedDate(digits: string): string {
+  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)]
+    .filter(Boolean)
+    .join('/')
+}
+
+function getCaretAfterDigits(count: number): number {
+  return count + (count > 2 ? 1 : 0) + (count > 4 ? 1 : 0)
+}
+
+function parseTypedDate(text: string, isEnglish: boolean): Date | undefined {
+  const [first, second, year] = text.split('/')
+  const [month, day] = isEnglish ? [first, second] : [second, first]
+  return parseIsoDateLocal(`${year}-${month}-${day}`)
+}
+
 /**
- * The app's only date field: the shadcn date picker (Popover + Calendar).
+ * The app's only date field: the date can be typed or picked from the shadcn calendar
+ * (Popover + Calendar). Typing reports a date only once it is complete and valid, and leaving the
+ * field goes back to the last valid one, so the field never shows a date that won't be saved.
  * The screen-reader input keeps `<label htmlFor>` and form semantics working.
  */
 export function DatePicker({
@@ -70,8 +96,19 @@ export function DatePicker({
   const [viewMonth, setViewMonth] = useState<Date>(
     () => selectedDate ?? new Date(),
   )
+  const [typedText, setTypedText] = useState<string | null>(null)
 
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const textInputRef = useRef<HTMLInputElement>(null)
+  const pendingCaretRef = useRef<number | null>(null)
+
+  const hasImpossibleDate =
+    typedText?.length === TYPED_DATE_LENGTH && !parseTypedDate(typedText, isEnglish)
+
+  useLayoutEffect(() => {
+    if (pendingCaretRef.current === null) return
+    textInputRef.current?.setSelectionRange(pendingCaretRef.current, pendingCaretRef.current)
+    pendingCaretRef.current = null
+  })
 
   const handleOpenChange = (open: boolean) => {
     if (open) {
@@ -84,7 +121,24 @@ export function DatePicker({
     if (day) {
       onChange(format(day, ISO_DATE_FORMAT))
     }
+    setTypedText(null)
     setIsOpen(false)
+  }
+
+  const handleTextChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const { selectionStart, value: rawText } = e.target
+    const digitsBeforeCaret = onlyDigits(rawText.slice(0, selectionStart ?? rawText.length))
+    const text = maskTypedDate(onlyDigits(rawText))
+
+    pendingCaretRef.current = getCaretAfterDigits(digitsBeforeCaret.length)
+    setTypedText(text)
+
+    const typedDate = parseTypedDate(text, isEnglish)
+    if (!text && value) {
+      onChange('')
+    } else if (typedDate) {
+      onChange(format(typedDate, ISO_DATE_FORMAT))
+    }
   }
 
   return (
@@ -98,48 +152,50 @@ export function DatePicker({
         disabled={disabled}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        onFocus={() => triggerRef.current?.focus()}
+        onFocus={() => textInputRef.current?.focus()}
         className="sr-only"
       />
 
       <Popover open={isOpen} onOpenChange={handleOpenChange}>
-        <PopoverTrigger asChild>
-          <button
-            ref={triggerRef}
-            type="button"
-            disabled={disabled}
-            data-testid={testId ? `${testId}-trigger` : 'date-picker-trigger'}
-            aria-invalid={invalid}
-            className={cn(
-              'flex w-full items-center justify-between gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 shadow-2xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer',
-              className,
-            )}
-          >
-            <span className="flex items-center gap-2 min-w-0">
-              <CalendarIcon className="h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500" />
-              <span
-                className={cn(
-                  'truncate',
-                  !displayValue &&
-                    'text-slate-400 dark:text-slate-500 font-normal',
-                )}
-              >
-                {displayValue || placeholder || t('datePicker.placeholder')}
-              </span>
-            </span>
-            <ChevronDown
+        <PopoverAnchor asChild>
+          <div className="relative w-full">
+            <input
+              ref={textInputRef}
+              type="text"
+              inputMode="numeric"
+              autoComplete="off"
+              disabled={disabled}
+              data-testid={testId ? `${testId}-text` : 'date-picker-text'}
+              aria-label={ariaLabel ?? t('datePicker.typeDate')}
+              aria-invalid={invalid || hasImpossibleDate}
+              placeholder={placeholder ?? t('datePicker.placeholder')}
+              value={typedText ?? displayValue}
+              onChange={handleTextChange}
+              onBlur={() => setTypedText(null)}
               className={cn(
-                'h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200',
-                isOpen && 'rotate-180',
+                'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-2xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50',
+                className,
               )}
             />
-          </button>
-        </PopoverTrigger>
+            <PopoverTrigger asChild>
+              <button
+                type="button"
+                disabled={disabled}
+                data-testid={testId ? `${testId}-trigger` : 'date-picker-trigger'}
+                aria-label={t('datePicker.openCalendar')}
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                <CalendarIcon className="h-4 w-4" />
+              </button>
+            </PopoverTrigger>
+          </div>
+        </PopoverAnchor>
 
         <PopoverContent
           align="start"
           sideOffset={6}
           collisionPadding={8}
+          onEscapeKeyDown={(e) => e.stopPropagation()}
           data-testid={testId ? `${testId}-popover` : 'date-picker-popover'}
           className="z-150 w-auto rounded-2xl p-0 shadow-2xl"
         >

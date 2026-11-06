@@ -132,7 +132,7 @@ describe('optional wording', () => {
 })
 
 describe('invalid required fields', () => {
-  it('flags the visible trigger of DatePicker and Select', () => {
+  it('flags the visible field of DatePicker and Select', () => {
     render(
       <>
         <DatePicker data-testid="date" value="" onChange={vi.fn()} invalid />
@@ -142,7 +142,7 @@ describe('invalid required fields', () => {
       </>,
     )
 
-    expect(screen.getByTestId('date-trigger')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('date-text')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByTestId('select-trigger')).toHaveAttribute('aria-invalid', 'true')
   })
 
@@ -156,7 +156,7 @@ describe('invalid required fields', () => {
       </>,
     )
 
-    expect(screen.getByTestId('date-trigger')).not.toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('date-text')).not.toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByTestId('select-trigger')).not.toHaveAttribute('aria-invalid', 'true')
   })
 
@@ -253,7 +253,7 @@ describe('invalid required fields', () => {
       fireEvent.click(screen.getByTestId('purchase-submit'))
     })
 
-    expect(screen.getByTestId('purchase-date-input-trigger')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByTestId('purchase-date-input-text')).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('flags the item maintenance fields', async () => {

@@ -41,7 +41,7 @@ test('creates the first version with a real date picker and keeps it after a rel
   await page.getByTestId('medication-form-submit-button').click()
   await expect(page.getByTestId('medication-form-errors')).toBeVisible()
 
-  await form.getByRole('button', { name: 'Selecione a data' }).click()
+  await form.getByRole('button', { name: 'Abrir calendário' }).click()
   await page.locator('button[data-day="2026-06-10"]').click()
   await page.getByTestId('medication-form-explanation-input').fill('Início do tratamento')
   await page.getByTestId('medication-add-column-button').click()

@@ -414,7 +414,7 @@
 /*
  * Violated required fields turn red. :user-invalid covers native constraints after the user
  * interacts or submits; aria-invalid covers fields validated by the app, including the visible
- * triggers of Select and DatePicker.
+ * field of DatePicker and the trigger of Select.
  */
 input:user-invalid,
 select:user-invalid,
