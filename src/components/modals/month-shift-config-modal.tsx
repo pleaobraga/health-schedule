@@ -11,7 +11,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear, getDaysCountInMonth } from '../../utils/date-utils'
 
 import type { ShiftDefinition } from '../../types'
@@ -86,16 +88,7 @@ export function MonthShiftConfigModal({
     }
   }, [isOpen, currentMonth, monthDailyShifts, shiftDefinitions])
 
-  // ESC key listener
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen || typeof document === 'undefined') return null
 
@@ -236,6 +229,7 @@ export function MonthShiftConfigModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="month-shift-config-title"
@@ -264,7 +258,7 @@ export function MonthShiftConfigModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
+            className="p-2 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition cursor-pointer"
             aria-label={t('common:actions.close', { defaultValue: 'Fechar' })}
           >
             <X className="w-5 h-5" />
@@ -304,7 +298,9 @@ export function MonthShiftConfigModal({
                   <button
                     type="button"
                     onClick={() => setIsCreatingNewShift(false)}
-                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                    title={t('common:actions.close')}
+                    aria-label={t('common:actions.close')}
+                    className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
                   >
                     <X className="w-3.5 h-3.5" />
                   </button>
@@ -336,7 +332,7 @@ export function MonthShiftConfigModal({
                       required
                       value={newShiftStartTime}
                       onChange={(e) => setNewShiftStartTime(e.target.value)}
-                      className="w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
+                      className="scheme-light dark:scheme-dark w-full px-2 py-1 text-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-indigo-500"
                     />
                   </div>
                   <div>
@@ -384,7 +380,7 @@ export function MonthShiftConfigModal({
                         onChange={(e) => setNewShiftColor(e.target.value)}
                         className="w-7 h-7 rounded-sm border border-slate-300 dark:border-slate-600 cursor-pointer p-0"
                       />
-                      <span className="text-[10px] text-slate-500 font-mono">
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
                         {newShiftColor}
                       </span>
                     </div>
@@ -405,8 +401,8 @@ export function MonthShiftConfigModal({
             <div className="space-y-2 flex-1 min-h-0">
               {shiftsInModal.length === 0 ? (
                 <div className="text-center py-6 px-3 bg-white dark:bg-slate-800 rounded-xl border border-dashed border-slate-200 dark:border-slate-700">
-                  <Clock className="w-6 h-6 mx-auto text-slate-400 mb-1.5" />
-                  <p className="text-xs text-slate-500">
+                  <Clock className="w-6 h-6 mx-auto text-slate-500 dark:text-slate-400 mb-1.5" />
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {t('calendar:dailyShiftsConfig.noShiftsConfigured')}
                   </p>
                   <p className="text-[11px] text-indigo-600 dark:text-indigo-400 mt-1">
@@ -430,7 +426,7 @@ export function MonthShiftConfigModal({
                     >
                       <div className="flex items-center gap-2 min-w-0">
                         <span
-                          style={{ backgroundColor: shift.color }}
+                          style={{ backgroundColor: getReadableBackground(shift.color) }}
                           className="px-1.5 py-0.5 rounded-sm text-[10px] font-black text-white shrink-0 shadow-2xs"
                         >
                           {shift.code}
@@ -439,7 +435,7 @@ export function MonthShiftConfigModal({
                           <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
                             {shift.name}
                           </p>
-                          <div className="flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+                          <div className="flex items-center gap-2 text-[10px] text-slate-600 dark:text-slate-400">
                             <span>
                               {t('people:sidebar.shiftSummary', {
                                 startTime: shift.startTime,
@@ -469,7 +465,7 @@ export function MonthShiftConfigModal({
                         aria-label={t(
                           'calendar:dailyShiftsConfig.removeShiftTooltip',
                         )}
-                        className="p-1 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0 cursor-pointer"
+                        className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0 cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -516,7 +512,7 @@ export function MonthShiftConfigModal({
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-800">
                   <div className="flex items-center gap-2.5">
                     <span
-                      style={{ backgroundColor: currentSelectedShift.color }}
+                      style={{ backgroundColor: getReadableBackground(currentSelectedShift.color) }}
                       className="px-2 py-1 rounded-md text-xs font-black text-white shadow-2xs"
                     >
                       {currentSelectedShift.code}
@@ -583,7 +579,7 @@ export function MonthShiftConfigModal({
                   <button
                     type="button"
                     onClick={clearAll}
-                    className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-600 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 transition ml-auto cursor-pointer"
+                    className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-600 dark:text-slate-300 transition ml-auto cursor-pointer"
                   >
                     <Eraser className="w-3.5 h-3.5 text-rose-500" />
                     <span>{t('calendar:dailyShiftsConfig.clear')}</span>
@@ -592,7 +588,7 @@ export function MonthShiftConfigModal({
 
                 {/* Days Grid */}
                 <div className="space-y-1">
-                  <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-slate-400 dark:text-slate-500 pb-1">
+                  <div className="grid grid-cols-7 gap-1 text-center font-bold text-[11px] text-slate-500 dark:text-slate-400 pb-1">
                     <span>{t('calendar:weekdays.sun')}</span>
                     <span>{t('calendar:weekdays.mon')}</span>
                     <span>{t('calendar:weekdays.tue')}</span>
@@ -630,7 +626,7 @@ export function MonthShiftConfigModal({
                           style={
                             isSelected
                               ? {
-                                  backgroundColor: currentSelectedShift.color,
+                                  backgroundColor: getReadableBackground(currentSelectedShift.color),
                                   borderColor: currentSelectedShift.color,
                                   color: '#FFFFFF',
                                 }
@@ -669,12 +665,12 @@ export function MonthShiftConfigModal({
                 </div>
               </div>
             ) : (
-              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-400">
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 text-slate-500 dark:text-slate-400">
                 <Clock className="w-10 h-10 mb-2 opacity-40" />
                 <p className="text-sm font-semibold">
                   {t('calendar:dailyShiftsConfig.selectShiftPrompt')}
                 </p>
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                   {t('calendar:dailyShiftsConfig.selectShiftPromptDesc')}
                 </p>
               </div>

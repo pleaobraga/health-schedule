@@ -16,6 +16,23 @@ export function formatBRL(val: number): string {
   return val.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 }
 
+/** Amount as typed in a form field: "57,80" in Portuguese, "57.80" in English, with no currency */
+export function formatAmountInput(amount: number, language: string): string {
+  return amount.toLocaleString(language.startsWith('en') ? 'en-US' : 'pt-BR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 6,
+    useGrouping: false,
+  })
+}
+
+/** Quantity with the language's decimal separator: "2,5" in Portuguese, "2.5" in English */
+export function formatQuantity(quantity: number, language: string): string {
+  return quantity.toLocaleString(language.startsWith('en') ? 'en-US' : 'pt-BR', {
+    maximumFractionDigits: 6,
+    useGrouping: false,
+  })
+}
+
 /**
  * Aggregates expenses for a given month ('YYYY-MM'), categorizing them into:
  * - Professional reimbursements (expenses with personId)

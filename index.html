@@ -5,8 +5,26 @@
     <link rel="icon" type="image/svg+xml" href="./vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Gerenciador de Escalas Mensais</title>
+    <style>
+      html.dark {
+        background-color: #020617;
+        color-scheme: dark;
+      }
+    </style>
+    <script>
+      // Applies the theme before the first paint; same rule as getInitialDarkMode in the store
+      try {
+        const savedTheme = localStorage.getItem('theme')
+        const isDark = savedTheme
+          ? savedTheme === 'dark'
+          : window.matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', isDark)
+      } catch {
+        // Storage can be blocked: the app starts in light mode
+      }
+    </script>
   </head>
-  <body class="bg-slate-50 text-slate-900 min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
+  <body class="min-h-screen antialiased selection:bg-indigo-500 selection:text-white">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

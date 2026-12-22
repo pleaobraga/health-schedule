@@ -60,6 +60,11 @@ function getCaretAfterDigits(count: number): number {
   return count + (count > 2 ? 1 : 0) + (count > 4 ? 1 : 0)
 }
 
+/** date-fns abbreviates Saturday as "sab", without the accent */
+function formatPortugueseWeekday(date: Date): string {
+  return date.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')
+}
+
 function parseTypedDate(text: string, isEnglish: boolean): Date | undefined {
   const [first, second, year] = text.split('/')
   const [month, day] = isEnglish ? [first, second] : [second, first]
@@ -173,7 +178,7 @@ export function DatePicker({
               onChange={handleTextChange}
               onBlur={() => setTypedText(null)}
               className={cn(
-                'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:font-normal placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-2xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50',
+                'w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 py-2 pl-3 pr-10 text-xs sm:text-sm font-medium text-slate-900 dark:text-slate-100 placeholder:font-normal placeholder:text-slate-500 dark:placeholder:text-slate-400 shadow-2xs transition-colors focus:outline-hidden focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 disabled:cursor-not-allowed disabled:opacity-50',
                 className,
               )}
             />
@@ -183,7 +188,7 @@ export function DatePicker({
                 disabled={disabled}
                 data-testid={testId ? `${testId}-trigger` : 'date-picker-trigger'}
                 aria-label={t('datePicker.openCalendar')}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-xl text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <CalendarIcon className="h-4 w-4" />
               </button>
@@ -202,6 +207,7 @@ export function DatePicker({
           <Calendar
             mode="single"
             locale={locale}
+            formatters={isEnglish ? undefined : { formatWeekdayName: formatPortugueseWeekday }}
             selected={selectedDate}
             onSelect={handleSelectDay}
             month={viewMonth}
@@ -216,7 +222,7 @@ export function DatePicker({
               type="button"
               data-testid={testId ? `${testId}-today` : 'date-picker-today'}
               onClick={() => handleSelectDay(new Date())}
-              className="px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer"
             >
               {t('datePicker.today')}
             </button>

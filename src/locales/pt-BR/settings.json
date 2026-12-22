@@ -46,11 +46,12 @@
   "storageSection": {
     "title": "Resumo do Armazenamento Local",
     "staff": "Profissionais",
-    "activeStaff": "{{count}} ativos",
+    "activeStaff_one": "{{count}} ativo",
+    "activeStaff_other": "{{count}} ativos",
     "assignedDays": "Dias com Escala",
     "assignedDaysDesc": "Dias com alocações salvas",
-    "events": "Eventos do Mês",
-    "eventsDesc": "Avisos e plantões registrados",
+    "events": "Eventos Cadastrados",
+    "eventsDesc": "Somando todos os meses",
     "shifts": "Turnos de Trabalho",
     "shiftsDesc": "Tipos de plantão cadastrados",
     "addresses": "Endereços",
@@ -98,7 +99,7 @@
     "name": "Nome do Turno",
     "namePlaceholder": "Ex: Plantão Diurno 12h, Sobreaviso...",
     "code": "Sigla / Código",
-    "codePlaceholder": "Ex: D12, P24, N12...",
+    "codePlaceholder": "Ex: D12, N12",
     "startTime": "Horário de Início",
     "durationHours": "Duração (Horas)",
     "color": "Cor de Identificação",
@@ -140,20 +141,20 @@
     },
     "severity": "Severidade da Violação",
     "severities": {
-      "ERROR": "Severidade: Erro Bloqueante",
+      "ERROR": "Severidade: Erro Crítico",
       "WARNING": "Severidade: Aviso Informativo"
     },
     "severityDescriptions": {
-      "ERROR": "Gera erro crítico na escala que impede sua aprovação ou salvamento.",
-      "WARNING": "Gera um alerta de atenção na escala, mas não impede o salvamento."
+      "ERROR": "Destaca o dia em vermelho como erro crítico. A escala ainda pode ser salva.",
+      "WARNING": "Destaca o dia em amarelo como ponto de atenção. A escala ainda pode ser salva."
     },
     "severitySelect": {
-      "ERROR": "Erro Bloqueante",
+      "ERROR": "Erro Crítico",
       "WARNING": "Aviso / Advertência"
     },
     "banner": {
       "title": "Como funcionam os critérios de validação e severidade",
-      "description": "As regras abaixo definem os critérios automáticos que auditam os plantões no calendário. O badge 'Severidade' define como uma infração de escala é tratada quando um limite é ultrapassado: Erro Bloqueante (impede publicação) ou Aviso Informativo (alerta de atenção). Não representa um defeito ou erro no cadastro da regra."
+      "description": "As regras abaixo definem os critérios automáticos que auditam os plantões no calendário. O badge 'Severidade' define como uma infração de escala é tratada quando um limite é ultrapassado: Erro Crítico (em vermelho) ou Aviso Informativo (em amarelo). Nenhum dos dois impede salvar a escala. Não representa um defeito ou erro no cadastro da regra."
     },
     "logicExplanation": {
       "title": "Critério de Disparo (Quando gera erro):",

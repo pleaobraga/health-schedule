@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { getReadableBackground } from '../../utils/color-utils'
 import { computePopoverPosition } from '../../utils/popover-position'
 
 import type { Person, ShiftDefinition } from '../../types'
@@ -177,7 +178,7 @@ export function PersonCard({
           <p className="text-xs font-semibold text-slate-800 dark:text-slate-100 truncate" title={person.name}>
             {person.name}
           </p>
-          <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <div className="flex flex-wrap items-center gap-x-1.5 text-[11px] text-slate-600 dark:text-slate-400">
             <span
               className="font-semibold text-indigo-600 dark:text-indigo-400"
               title={t('people:card.workingDaysTooltip', { count: workingDaysCount, dayLabel: workingDayLabel })}
@@ -186,7 +187,7 @@ export function PersonCard({
                 ? t('people:card.workingDays', { count: workingDaysCount })
                 : t('people:card.workingDaysPlural', { count: workingDaysCount })}
             </span>
-            <span className="text-slate-300 dark:text-slate-600">•</span>
+            <span className="text-slate-500 dark:text-slate-400">•</span>
             <span
               title={t('people:card.availableDaysTooltip', { count: availableDaysCount, dayLabel: availableDayLabel })}
             >
@@ -215,7 +216,7 @@ export function PersonCard({
               aria-label={t('people:card.insertAria', { name: person.name })}
               className={`p-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 cursor-pointer ${
                 justInserted
-                  ? 'bg-emerald-600 text-white shadow-xs'
+                  ? 'bg-emerald-700 text-white shadow-xs'
                   : isBalloonOpen
                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 ring-2 ring-emerald-500/30'
                   : 'text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
@@ -251,7 +252,7 @@ export function PersonCard({
                     <p className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
                       {t('people:card.selectShiftTitle')}
                     </p>
-                    <p className="text-[10px] text-slate-400 dark:text-slate-500">
+                    <p className="text-[10px] text-slate-500 dark:text-slate-400">
                       {t('people:card.selectShiftSubtitle')}
                     </p>
                   </div>
@@ -266,7 +267,7 @@ export function PersonCard({
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
-                            style={{ backgroundColor: shift.color }}
+                            style={{ backgroundColor: getReadableBackground(shift.color) }}
                             className="text-[9px] font-black uppercase px-1.5 py-0.2 rounded-sm text-white shrink-0 shadow-2xs"
                           >
                             {shift.code}
@@ -275,7 +276,7 @@ export function PersonCard({
                             {shift.name}
                           </span>
                         </div>
-                        <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 shrink-0">
+                        <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 shrink-0">
                           {daysCount} {daysCount === 1 ? t('people:card.dayLabel') : t('people:card.dayLabelPlural')}
                         </span>
                       </button>
@@ -310,9 +311,9 @@ export function PersonCard({
           data-testid={`toggle-scheduled-highlight-${person.id}`}
           className={`p-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 ${
             !hasWorkingDays
-              ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600'
+              ? 'opacity-40 cursor-not-allowed text-slate-500 dark:text-slate-400'
               : isScheduledHighlighted
-                ? 'bg-emerald-600 text-white shadow-xs'
+                ? 'bg-emerald-700 text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50'
           }`}
         >
@@ -328,7 +329,7 @@ export function PersonCard({
           aria-label={highlightTooltip}
           className={`mobile:hidden p-1.5 rounded-lg text-xs font-medium transition flex items-center gap-1 ${
             !hasAvailability
-              ? 'opacity-40 cursor-not-allowed text-slate-400 dark:text-slate-600'
+              ? 'opacity-40 cursor-not-allowed text-slate-500 dark:text-slate-400'
               : isHighlighted
                 ? 'bg-indigo-600 text-white shadow-xs'
                 : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60'
@@ -358,7 +359,7 @@ export function PersonCard({
             }}
             title={t('people:card.removeFromMonthTooltip', { name: person.name })}
             aria-label={t('people:card.removeFromMonthAria', { name: person.name })}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
           >
             <UserMinus className="w-3.5 h-3.5" />
           </button>

@@ -7,11 +7,12 @@ import {
   Printer,
   X,
 } from 'lucide-react'
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import {
   formatDateWithWeekday,
   formatMonthYear,
@@ -100,16 +101,7 @@ export function FullScreenCalendarModal() {
       return a.title.localeCompare(b.title)
     })
 
-  // Close on ESC key press
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isFullScreenModalOpen) {
-        setFullScreenModalOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isFullScreenModalOpen, setFullScreenModalOpen])
+  const dialogRef = useModalDialog(isFullScreenModalOpen, () => setFullScreenModalOpen(false))
 
   if (!isFullScreenModalOpen) return null
 
@@ -122,6 +114,10 @@ export function FullScreenCalendarModal() {
 
   return createPortal(
     <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="fullscreen-calendar-modal-title"
       id="fullscreen-calendar-modal-container"
       className="modal-overlay fixed inset-0 z-110 flex items-center justify-center p-0 m-0 sm:p-4 md:p-6 bg-slate-950/80 backdrop-blur-md animate-fadeIn print:p-0 print:m-0 print:static print:bg-transparent print:backdrop-blur-none print:z-auto"
     >
@@ -134,7 +130,10 @@ export function FullScreenCalendarModal() {
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2">
-                <h2 className="text-sm sm:text-lg md:text-xl font-extrabold text-slate-900 dark:text-white print:text-slate-950 dark:print:text-slate-950 print:text-2xl tracking-tight truncate">
+                <h2
+                  id="fullscreen-calendar-modal-title"
+                  className="text-sm sm:text-lg md:text-xl font-extrabold text-slate-900 dark:text-white print:text-slate-950 dark:print:text-slate-950 print:text-2xl tracking-tight truncate"
+                >
                   {formatMonthYear(currentMonth, i18n.language, { compact: true })}
                 </h2>
 
@@ -182,7 +181,7 @@ export function FullScreenCalendarModal() {
               type="button"
               onClick={() => setFullScreenModalOpen(false)}
               title={t('calendar:fullscreenClose')}
-              className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 transition"
+              className="p-1.5 sm:p-2 rounded-lg sm:rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 transition"
             >
               <X className="w-4 h-4 sm:w-5 sm:h-5" />
             </button>
@@ -257,7 +256,7 @@ export function FullScreenCalendarModal() {
                   key={dayInfo.dateStr}
                   className={`border-b border-r border-slate-200 dark:border-slate-800 p-2 mobile:p-0 md:p-3 flex flex-col justify-between transition-colors min-h-[90px] print:min-h-[105px] print:p-1.5 print:border-slate-300 dark:print:border-slate-300 print:bg-white dark:print:bg-white ${
                     !dayInfo.isCurrentMonth
-                      ? 'bg-slate-100/60 dark:bg-slate-950/50 text-slate-400 dark:text-slate-600 print:bg-slate-100/70 dark:print:bg-slate-100/70 print:text-slate-400 dark:print:text-slate-400'
+                      ? 'bg-slate-100/60 dark:bg-slate-950/50 text-slate-600 dark:text-slate-400 print:bg-slate-100/70 dark:print:bg-slate-100/70 print:text-slate-400 dark:print:text-slate-400'
                       : dayInfo.isToday
                         ? 'bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-inset ring-indigo-200 dark:ring-indigo-800/60 hover:bg-indigo-100/50 dark:hover:bg-indigo-900/40 print:bg-white dark:print:bg-white'
                         : 'bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 print:bg-white dark:print:bg-white'
@@ -265,7 +264,7 @@ export function FullScreenCalendarModal() {
                 >
                   {/* Cell Top Header */}
                   <div
-                    className={`flex items-center justify-between mb-1.5 mobile:justify-center mobile:pt-1 mobile:pb-0.5 ${
+                    className={`flex flex-wrap items-center gap-1 mb-1.5 mobile:justify-center mobile:pt-1 mobile:pb-0.5 ${
                       hasEvents
                         ? 'mobile:bg-red-50 mobile:dark:bg-red-950/60'
                         : hasExpenses
@@ -300,27 +299,27 @@ export function FullScreenCalendarModal() {
                       }
                       className={`pointer-events-none mobile:pointer-events-auto mobile:cursor-pointer text-sm md:text-base font-semibold inline-flex items-center justify-center transition-colors print:w-6 print:h-6 print:text-xs ${
                         hasEvents
-                          ? 'text-red-600 font-extrabold dark:text-red-400 bg-red-50 dark:bg-red-950/60 w-7 h-7 rounded-full mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none print:w-6 print:h-6 print:bg-red-100 dark:print:bg-red-100 print:text-red-700 dark:print:text-red-700'
+                          ? 'text-red-700 font-extrabold dark:text-red-400 bg-red-50 dark:bg-red-950/60 w-7 h-7 rounded-full mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none print:w-6 print:h-6 print:bg-red-100 dark:print:bg-red-100 print:text-red-700 dark:print:text-red-700'
                           : hasExpenses
                             ? `mobile:text-emerald-700 mobile:font-extrabold mobile:dark:text-emerald-400 mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none ${
                                 dayInfo.isToday
                                   ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1 print:text-slate-900 dark:print:text-slate-900'
                                   : dayInfo.isCurrentMonth
                                     ? 'text-slate-800 dark:text-slate-200 print:text-slate-900 dark:print:text-slate-900 font-bold'
-                                    : 'text-slate-400 dark:text-slate-600 print:text-slate-400 dark:print:text-slate-400'
+                                    : 'text-slate-600 dark:text-slate-400 print:text-slate-400 dark:print:text-slate-400'
                               }`
                             : dayInfo.isToday
                               ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1 print:text-slate-900 dark:print:text-slate-900'
                               : dayInfo.isCurrentMonth
                                 ? 'text-slate-800 dark:text-slate-200 print:text-slate-900 dark:print:text-slate-900 font-bold'
-                                : 'text-slate-400 dark:text-slate-600 print:text-slate-400 dark:print:text-slate-400'
+                                : 'text-slate-600 dark:text-slate-400 print:text-slate-400 dark:print:text-slate-400'
                       }`}
                     >
                       {dayInfo.dayNumber}
                     </button>
 
                     {/* Right header actions: Expenses icon + Events Count Tag */}
-                    <div className="flex items-center gap-0.5">
+                    <div className="mobile:hidden ml-auto flex items-center gap-0.5">
                       {hasExpenses && (
                         <button
                           type="button"
@@ -334,7 +333,7 @@ export function FullScreenCalendarModal() {
                             count: dayExpenses.length,
                             total: formatBRL(dayExpensesTotal),
                           })}
-                          className="mobile:hidden p-1 rounded-md text-xs transition flex items-center text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 print:text-emerald-800 cursor-pointer"
+                          className="mobile:hidden p-1 rounded-md text-xs transition flex items-center text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 print:text-emerald-800 cursor-pointer"
                         >
                           <DollarSign className="w-3.5 h-3.5" />
                         </button>
@@ -343,7 +342,7 @@ export function FullScreenCalendarModal() {
                       {/* Events Count Tag */}
                       {hasEvents && (
                         <span
-                          className="mobile:hidden inline-flex items-center gap-1 text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 rounded-md print:bg-red-50 dark:print:bg-red-50 print:border print:border-red-300 dark:print:border-red-300 print:text-red-700 dark:print:text-red-700"
+                          className="mobile:hidden inline-flex items-center gap-1 text-[11px] font-bold text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-950/60 px-1.5 py-0.5 rounded-md print:bg-red-50 dark:print:bg-red-50 print:border print:border-red-300 dark:print:border-red-300 print:text-red-700 dark:print:text-red-700"
                           title={dayEvents.map((e) => e.title).join(' | ')}
                         >
                           <CalendarIcon className="w-3 h-3" />
@@ -354,11 +353,11 @@ export function FullScreenCalendarModal() {
                   </div>
 
                   {/* Cell Body with Assigned Persons */}
-                  <div className="flex-1 flex flex-col justify-center space-y-1">
+                  <div className="@container flex-1 flex flex-col justify-center space-y-1">
                     {sortedAssigned.length === 0 ? (
                       dayShifts.length > 0 ? (
                         <div className="text-center py-1">
-                          <span className="text-xs text-slate-300 dark:text-slate-600 italic print:text-slate-400 dark:print:text-slate-400">
+                          <span className="text-xs text-slate-600 dark:text-slate-400 italic print:text-slate-400 dark:print:text-slate-400">
                             {t('calendar:dayCell.vacant')}
                           </span>
                         </div>
@@ -373,8 +372,8 @@ export function FullScreenCalendarModal() {
                           <div
                             key={personId}
                             style={{
-                              backgroundColor: person.color,
-                              borderColor: person.color,
+                              backgroundColor: getReadableBackground(person.color),
+                              borderColor: getReadableBackground(person.color),
                               color: '#ffffff',
                               WebkitPrintColorAdjust: 'exact',
                               printColorAdjust: 'exact',
@@ -391,12 +390,12 @@ export function FullScreenCalendarModal() {
                                 <span
                                   data-testid={`shift-badge-${dayInfo.dateStr}-${personShift.code}`}
                                   style={{
-                                    backgroundColor: personShift.color || 'rgba(0,0,0,0.3)',
+                                    backgroundColor: getReadableBackground(personShift.color || 'rgba(0,0,0,0.3)'),
                                     color: '#ffffff',
                                     WebkitPrintColorAdjust: 'exact',
                                     printColorAdjust: 'exact',
                                   }}
-                                  className="mobile:hidden text-[9px] md:text-[10px] font-black uppercase px-1.5 py-0.2 rounded-sm shrink-0 shadow-xs print:text-[8px] print:px-1"
+                                  className="@max-[6rem]:hidden text-[9px] md:text-[10px] font-black uppercase px-1.5 py-0.2 rounded-sm shrink-0 shadow-xs print:text-[8px] print:px-1"
                                 >
                                   {personShift.code}
                                 </span>
@@ -413,7 +412,7 @@ export function FullScreenCalendarModal() {
                         activeShifts.length <= 1 ||
                         !dayShiftMap ||
                         Object.keys(dayShiftMap).length <= 1) && (
-                        <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 rounded-sm border border-rose-200 dark:border-rose-800 block text-center print:bg-rose-100 dark:print:bg-rose-100 print:text-rose-800 dark:print:text-rose-800 print:border-rose-300 dark:print:border-rose-300">
+                        <span className="text-[10px] text-rose-700 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 rounded-sm border border-rose-200 dark:border-rose-800 block text-center print:bg-rose-100 dark:print:bg-rose-100 print:text-rose-800 dark:print:text-rose-800 print:border-rose-300 dark:print:border-rose-300">
                           {t('calendar:dayCell.conflict', {
                             count: assigned.length,
                           })}
@@ -439,7 +438,7 @@ export function FullScreenCalendarModal() {
                     month: formatMonthYear(currentMonth, i18n.language),
                   })}
                 </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-600 print:text-slate-600 mt-0.5">
+                <p className="text-xs text-slate-600 dark:text-slate-400 print:text-slate-600 mt-0.5">
                   {t('calendar:fullscreenEventsSubtitle')}
                 </p>
               </div>
@@ -496,7 +495,7 @@ export function FullScreenCalendarModal() {
                     >
                       <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-200 print:border-slate-200 font-bold text-slate-950 dark:text-slate-950 print:text-slate-950 whitespace-nowrap">
                         <div>{formattedDate}</div>
-                        <div className="text-[10px] text-slate-500 dark:text-slate-500 print:text-slate-500 font-medium">
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 print:text-slate-500 font-medium">
                           {weekday}
                         </div>
                       </td>
@@ -506,7 +505,7 @@ export function FullScreenCalendarModal() {
                             {event.time}
                           </span>
                         ) : (
-                          <span className="text-slate-400 dark:text-slate-400 print:text-slate-400 italic">
+                          <span className="text-slate-500 dark:text-slate-400 print:text-slate-400 italic">
                             {t('calendar:allDay')}
                           </span>
                         )}
@@ -514,9 +513,9 @@ export function FullScreenCalendarModal() {
                       <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-200 print:border-slate-200 font-bold text-slate-900 dark:text-slate-900 print:text-slate-900">
                         {event.title}
                       </td>
-                      <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-200 print:border-slate-200 text-slate-600 dark:text-slate-600 print:text-slate-600 whitespace-pre-line">
+                      <td className="py-2 px-3 border-r border-slate-200 dark:border-slate-200 print:border-slate-200 text-slate-600 dark:text-slate-400 print:text-slate-600 whitespace-pre-line">
                         {displayAddress || (
-                          <span className="text-slate-400 dark:text-slate-400 print:text-slate-400 italic">
+                          <span className="text-slate-500 dark:text-slate-400 print:text-slate-400 italic">
                             -
                           </span>
                         )}
@@ -525,7 +524,7 @@ export function FullScreenCalendarModal() {
                         {servicePerson ? (
                           <span
                             style={{
-                              backgroundColor: servicePerson.color,
+                              backgroundColor: getReadableBackground(servicePerson.color),
                               borderColor: servicePerson.color,
                               color: '#ffffff',
                               WebkitPrintColorAdjust: 'exact',
@@ -536,7 +535,7 @@ export function FullScreenCalendarModal() {
                             {servicePerson.name}
                           </span>
                         ) : (
-                          <span className="text-slate-400 dark:text-slate-400 print:text-slate-400 italic">
+                          <span className="text-slate-500 dark:text-slate-400 print:text-slate-400 italic">
                             -
                           </span>
                         )}

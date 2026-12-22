@@ -19,11 +19,17 @@ import React, { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
 import { formatAddress } from '../../utils/address-utils'
 import { copyToClipboard } from '../../utils/clipboard-utils'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatDisplayDate } from '../../utils/date-utils'
-import { parseNumericRate } from '../../utils/shift-rate-utils'
+import {
+  formatAmountInput,
+  formatQuantity,
+  parseNumericRate,
+} from '../../utils/shift-rate-utils'
 import { DatePicker } from '../ui/date-picker'
 import { Select } from '../ui/select'
 
@@ -111,6 +117,10 @@ export function DayEventsModal() {
     // Sync tab from store
     setActiveTab(dayEventsModalTab || 'events')
   }, [selectedDateForEvents, assignments, dayEventsModalTab])
+
+  const dialogRef = useModalDialog(selectedDateForEvents !== null, () =>
+    setSelectedDateForEvents(null),
+  )
 
   if (!selectedDateForEvents) return null
 
@@ -289,7 +299,7 @@ export function DayEventsModal() {
     setEditingExpenseId(exp.id)
     setExpenseDate(exp.date)
     setExpenseDescription(exp.description)
-    setExpenseAmount(String(exp.amount))
+    setExpenseAmount(formatAmountInput(exp.amount, i18n.language))
     setExpensePersonId(exp.personId || '')
     setExpenseCategory(exp.category || '')
     setExpenseError(null)
@@ -357,17 +367,26 @@ export function DayEventsModal() {
   }
 
   return createPortal(
-    <div className="modal-overlay fixed inset-0 z-120 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn">
+    <div
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="day-events-modal-title"
+      className="modal-overlay fixed inset-0 z-120 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-fadeIn"
+    >
       <div className="modal-panel bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg overflow-hidden max-h-[90vh] flex flex-col transition-colors">
         {/* Header */}
         <div className="modal-header px-6 pt-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 shrink-0">
           <div className="flex items-center justify-between pb-3">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 flex items-center justify-center text-red-600 dark:text-red-400">
+              <div className="w-8 h-8 rounded-lg bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900 flex items-center justify-center text-red-700 dark:text-red-400">
                 <Calendar className="w-4 h-4" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-800 dark:text-slate-100">
+                <h3
+                  id="day-events-modal-title"
+                  className="text-sm font-bold text-slate-800 dark:text-slate-100"
+                >
                   {t('calendar:eventsModal.title')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -377,7 +396,7 @@ export function DayEventsModal() {
             </div>
             <button
               onClick={() => setSelectedDateForEvents(null)}
-              className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition"
               title={t('common:actions.close')}
               aria-label={t('common:actions.close')}
             >
@@ -418,7 +437,7 @@ export function DayEventsModal() {
               data-testid="tab-expenses"
               className={`flex items-center gap-2 pb-2.5 px-3 text-xs font-bold border-b-2 transition cursor-pointer ${
                 activeTab === 'expenses'
-                  ? 'border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400'
+                  ? 'border-emerald-600 text-emerald-700 dark:text-emerald-400 dark:border-emerald-400'
                   : 'border-transparent text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200'
               }`}
             >
@@ -467,7 +486,7 @@ export function DayEventsModal() {
                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                     {t('calendar:eventsModal.noEvents')}
                   </p>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('calendar:eventsModal.noEventsSubtitle')}
                   </p>
                 </div>
@@ -516,7 +535,7 @@ export function DayEventsModal() {
                             return (
                               <span
                                 data-testid="event-caregiver-badge"
-                                style={{ backgroundColor: person.color }}
+                                style={{ backgroundColor: getReadableBackground(person.color) }}
                                 className="inline-flex items-center gap-1 text-[11px] font-semibold text-white px-2 py-0.5 rounded-md shadow-2xs shrink-0"
                                 title={t(
                                   'calendar:eventsModal.responsibleBadge',
@@ -560,8 +579,8 @@ export function DayEventsModal() {
                               >
                                 {isCopied ? (
                                   <>
-                                    <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                                    <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">
+                                    <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+                                    <span className="text-emerald-700 dark:text-emerald-400 text-[10px]">
                                       {t('calendar:eventsModal.copied')}
                                     </span>
                                   </>
@@ -591,7 +610,7 @@ export function DayEventsModal() {
                           className={`p-1.5 rounded-lg transition ${
                             isBeingEdited
                               ? 'text-indigo-600 dark:text-indigo-400 bg-indigo-100 dark:bg-indigo-900/60'
-                              : 'text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40'
                           }`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -603,7 +622,7 @@ export function DayEventsModal() {
                           aria-label={t('calendar:eventsModal.deleteAria', {
                             title: ev.title,
                           })}
-                          className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -651,7 +670,7 @@ export function DayEventsModal() {
               </div>
 
               {error && (
-                <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
+                <div className="flex items-center gap-1.5 text-xs text-rose-700 dark:text-rose-400 font-medium">
                   <AlertCircle className="w-3.5 h-3.5" />
                   {error}
                 </div>
@@ -670,7 +689,7 @@ export function DayEventsModal() {
                     if (error) setError(null)
                   }}
                   placeholder={t('calendar:eventsModal.eventTitlePlaceholder')}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -833,8 +852,8 @@ export function DayEventsModal() {
                       >
                         {isCopied ? (
                           <>
-                            <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                            <span className="text-emerald-600 dark:text-emerald-400 text-[10px]">
+                            <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
+                            <span className="text-emerald-700 dark:text-emerald-400 text-[10px]">
                               {t('calendar:eventsModal.copied')}
                             </span>
                           </>
@@ -868,7 +887,7 @@ export function DayEventsModal() {
                       placeholder={t(
                         'calendar:eventsModal.manualAddressPlaceholder',
                       )}
-                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 resize-y"
+                      className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 resize-y"
                     />
                   </div>
                 )}
@@ -922,7 +941,7 @@ export function DayEventsModal() {
                   type="button"
                   data-testid="open-add-expense-btn"
                   onClick={handleOpenAddExpense}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-2xs transition cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 shadow-2xs transition cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
                   <span>{t('calendar:eventsModal.submitExpense')}</span>
@@ -936,7 +955,7 @@ export function DayEventsModal() {
                   <p className="text-xs font-medium text-slate-600 dark:text-slate-300">
                     {t('calendar:eventsModal.noExpenses')}
                   </p>
-                  <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                     {t('calendar:eventsModal.noExpensesSubtitle')}
                   </p>
                 </div>
@@ -945,7 +964,7 @@ export function DayEventsModal() {
                     type="button"
                     data-testid="open-add-expense-btn"
                     onClick={handleOpenAddExpense}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-xs transition mx-auto cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 shadow-xs transition mx-auto cursor-pointer"
                   >
                     <Plus className="w-4 h-4 stroke-[2.5]" />
                     <span>{t('calendar:eventsModal.submitExpense')}</span>
@@ -978,7 +997,7 @@ export function DayEventsModal() {
                             {exp.description}
                           </span>
                           <span className="inline-flex items-center gap-1 text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 px-2 py-0.5 rounded-sm border border-emerald-200 dark:border-emerald-800 shrink-0">
-                            <DollarSign className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                            <DollarSign className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
                             <span>{formatBRL(exp.amount)}</span>
                           </span>
                           {exp.category && (
@@ -994,7 +1013,7 @@ export function DayEventsModal() {
                           {linkedPerson ? (
                             <span
                               data-testid="expense-reimbursement-badge"
-                              style={{ backgroundColor: linkedPerson.color }}
+                              style={{ backgroundColor: getReadableBackground(linkedPerson.color) }}
                               className="inline-flex items-center gap-1 text-[11px] font-semibold text-white px-2 py-0.5 rounded-md shadow-2xs shrink-0"
                               title={t(
                                 'calendar:eventsModal.reimbursementBadge',
@@ -1008,7 +1027,7 @@ export function DayEventsModal() {
                             </span>
                           ) : exp.personId ? (
                             <span
-                              className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded-sm shrink-0"
+                              className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded-sm shrink-0"
                               title={t(
                                 'calendar:eventsModal.reimbursementBadge',
                                 { name: fallbackPersonName },
@@ -1018,7 +1037,7 @@ export function DayEventsModal() {
                               <span>{fallbackPersonName}</span>
                             </span>
                           ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded-sm shrink-0">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-1.5 py-0.5 rounded-sm shrink-0">
                               <Receipt className="w-2.5 h-2.5" />
                               <span>
                                 {t('calendar:eventsModal.generalExpenseBadge')}
@@ -1040,9 +1059,9 @@ export function DayEventsModal() {
                                   <span className="font-medium text-slate-700 dark:text-slate-200 truncate">
                                     {line.itemName}
                                   </span>
-                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 shrink-0">
+                                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-sm bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 shrink-0">
                                     {t('purchases:list.quantityBadge', {
-                                      quantity: line.quantity,
+                                      quantity: formatQuantity(line.quantity ?? 1, i18n.language),
                                     })}
                                   </span>
                                 </div>
@@ -1068,8 +1087,8 @@ export function DayEventsModal() {
                           })}
                           className={`p-1.5 rounded-lg transition cursor-pointer ${
                             isBeingEdited
-                              ? 'text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/60'
-                              : 'text-slate-400 dark:text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
+                              ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-900/60'
+                              : 'text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40'
                           }`}
                         >
                           <Pencil className="w-3.5 h-3.5" />
@@ -1081,7 +1100,7 @@ export function DayEventsModal() {
                           aria-label={t('calendar:eventsModal.deleteExpenseAria', {
                             description: exp.description,
                           })}
-                          className="p-1.5 rounded-lg text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -1103,12 +1122,12 @@ export function DayEventsModal() {
                 <h4 className="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
                   {editingExpenseId ? (
                     <>
-                      <Pencil className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Pencil className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                       <span>{t('calendar:eventsModal.editExpense')}</span>
                     </>
                   ) : (
                     <>
-                      <Plus className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Plus className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                       <span>{t('calendar:eventsModal.addExpense')}</span>
                     </>
                   )}
@@ -1129,7 +1148,7 @@ export function DayEventsModal() {
               </div>
 
               {expenseError && (
-                <div className="flex items-center gap-1.5 text-xs text-rose-600 dark:text-rose-400 font-medium">
+                <div className="flex items-center gap-1.5 text-xs text-rose-700 dark:text-rose-400 font-medium">
                   <AlertCircle className="w-3.5 h-3.5" />
                   {expenseError}
                 </div>
@@ -1173,7 +1192,7 @@ export function DayEventsModal() {
                   placeholder={t(
                     'calendar:eventsModal.expenseDescriptionPlaceholder',
                   )}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -1183,7 +1202,7 @@ export function DayEventsModal() {
                   htmlFor="expense-amount"
                   className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  <DollarSign className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                  <DollarSign className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>{t('calendar:eventsModal.expenseAmount')}</span>
                 </label>
                 <input
@@ -1198,7 +1217,7 @@ export function DayEventsModal() {
                     if (expenseError) setExpenseError(null)
                   }}
                   placeholder={t('calendar:eventsModal.expenseAmountPlaceholder')}
-                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
+                  className="w-full px-3 py-2 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                 />
               </div>
 
@@ -1208,7 +1227,7 @@ export function DayEventsModal() {
                   htmlFor="expense-person"
                   className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  <User className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                  <User className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>{t('calendar:eventsModal.expensePerson')}</span>
                 </label>
                 <Select
@@ -1243,7 +1262,7 @@ export function DayEventsModal() {
                   htmlFor="expense-category"
                   className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1"
                 >
-                  <Tag className="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-400" />
+                  <Tag className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span>{t('calendar:eventsModal.expenseCategory')}</span>
                 </label>
                 <Select
@@ -1278,7 +1297,7 @@ export function DayEventsModal() {
                 <button
                   type="submit"
                   data-testid="submit-expense-btn"
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-xs transition cursor-pointer"
+                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 rounded-lg shadow-xs transition cursor-pointer"
                 >
                   {editingExpenseId ? (
                     <>

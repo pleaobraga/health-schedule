@@ -1,7 +1,8 @@
 import { AlertTriangle, UserX, X, ShieldAlert } from 'lucide-react'
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 
 import type { Person } from '../../types'
 
@@ -20,20 +21,13 @@ export function DeactivatePersonModal({
 }: DeactivatePersonModalProps) {
   const { t } = useTranslation(['people', 'common'])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen && person !== null, onClose)
 
   if (!isOpen || !person) return null
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="deactivate-modal-title"
@@ -43,7 +37,7 @@ export function DeactivatePersonModal({
         {/* Header */}
         <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-amber-50/70 dark:bg-amber-950/40">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0 shadow-2xs">
               <ShieldAlert className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -64,7 +58,7 @@ export function DeactivatePersonModal({
             onClick={onClose}
             title={t('common:close')}
             aria-label={t('common:close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -73,7 +67,7 @@ export function DeactivatePersonModal({
         {/* Content */}
         <div className="modal-body p-6 space-y-4">
           <div className="flex items-start gap-3 p-3.5 bg-amber-50/80 dark:bg-amber-950/30 rounded-xl border border-amber-200/80 dark:border-amber-800/60 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-            <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <AlertTriangle className="w-5 h-5 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
             <p>{t('people:deactivateModal.warning')}</p>
           </div>
 
@@ -104,7 +98,7 @@ export function DeactivatePersonModal({
               onConfirm()
               onClose()
             }}
-            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 transition shadow-xs"
+            className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold rounded-xl text-white bg-amber-700 hover:bg-amber-800 active:bg-amber-900 transition shadow-xs"
           >
             <UserX className="w-3.5 h-3.5" />
             <span>{t('people:deactivateModal.confirm')}</span>

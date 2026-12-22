@@ -492,7 +492,7 @@ export function MedicationsView() {
                                   {med.dosage && (
                                     <span
                                       data-testid={`medication-col-dosage-${med.id}`}
-                                      className="ml-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400"
+                                      className="ml-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-300"
                                     >
                                       {med.dosage}
                                     </span>
@@ -608,7 +608,7 @@ export function MedicationsView() {
               </div>
 
               <div>
-                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 block mb-0.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 block mb-0.5">
                   {t('medications:explanationLabel')}
                 </span>
                 <p className="text-sm text-slate-700 dark:text-slate-300 font-medium">
@@ -628,7 +628,7 @@ export function MedicationsView() {
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                   {t('medications:bySourceTitle')}
                 </h3>
-                <span className="text-xs text-slate-400 font-normal">
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-normal">
                   ({t('medications:bySourceSubtitle')})
                 </span>
               </div>
@@ -704,7 +704,7 @@ export function MedicationsView() {
                         </span>
                         {entry.version.professional && (
                           <>
-                            <span className="text-slate-400">•</span>
+                            <span className="text-slate-500 dark:text-slate-400">•</span>
                             <span className="font-semibold text-indigo-700 dark:text-indigo-400">
                               {entry.version.professional}
                             </span>
@@ -905,7 +905,7 @@ export function MedicationsView() {
                       </span>
                       {entry.version.professional && (
                         <>
-                          <span className="text-slate-400">•</span>
+                          <span className="text-slate-500 dark:text-slate-400">•</span>
                           <span className="font-semibold text-slate-800">
                             {entry.version.professional}
                           </span>
@@ -924,7 +924,7 @@ export function MedicationsView() {
 
                     <div className="mt-1 flex flex-wrap gap-1">
                       {entry.changes.length === 0 ? (
-                        <span className="text-[11px] font-medium text-slate-500">
+                        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                           {t('medications:initialVersionSummary')}
                         </span>
                       ) : (

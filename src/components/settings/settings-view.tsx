@@ -272,7 +272,7 @@ export function SettingsView() {
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
+                <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
                 <div>
@@ -296,12 +296,12 @@ export function SettingsView() {
               >
                 {syncEnabled ? (
                   <>
-                    <Cloud className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <Cloud className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     <span>{t('common:sync.cloudActive')}</span>
                   </>
                 ) : (
                   <>
-                    <CloudOff className="w-3.5 h-3.5 text-slate-500" />
+                    <CloudOff className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                     <span>{t('common:sync.localOnly')}</span>
                   </>
                 )}
@@ -313,7 +313,7 @@ export function SettingsView() {
                 <p>
                   {t('settings:cloudSyncSection.toggleActiveDesc')}
                 </p>
-                <p className="text-[11px] text-slate-400 dark:text-slate-500">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
                   {t('settings:cloudSyncSection.toggleInactiveDesc')}
                 </p>
               </div>
@@ -385,7 +385,7 @@ export function SettingsView() {
                 {isDarkMode ? (
                   <Moon className="w-5 h-5 text-indigo-400" />
                 ) : (
-                  <Sun className="w-5 h-5 text-amber-500" />
+                  <Sun className="w-5 h-5 text-amber-700" />
                 )}
               </div>
               <div>
@@ -402,7 +402,7 @@ export function SettingsView() {
             <button
               type="button"
               onClick={toggleDarkMode}
-              className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+              className="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition"
             >
               {isDarkMode
                 ? t('settings:appearanceSection.switchToLight')
@@ -577,7 +577,7 @@ export function SettingsView() {
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shrink-0">
+              <div className="p-2.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-800 shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div className="space-y-1">
@@ -606,7 +606,7 @@ export function SettingsView() {
 
           {clearFeedback && (
             <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
               <span>{clearFeedback}</span>
             </div>
           )}

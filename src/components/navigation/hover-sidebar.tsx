@@ -26,6 +26,7 @@ import { NavLink, useInRouterContext } from 'react-router-dom'
 
 import { MobileBottomNav } from './mobile-bottom-nav'
 import { AuthContext } from '../../context/auth-context'
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { exportAppData } from '../../services/backup-service'
 import { CloudSyncService } from '../../services/cloud-sync-service'
 import { useScheduleStore } from '../../store/use-schedule-store'
@@ -38,9 +39,14 @@ import type { NavigationTab } from '../../types'
 
 export interface HoverSidebarProps {
   isProdOverride?: boolean
+  /** The calendar also answers at `/calendario`: pass the open one, so the menu marks it as current */
+  calendarPath?: string
 }
 
-export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
+export function HoverSidebar({
+  isProdOverride,
+  calendarPath = '/',
+}: HoverSidebarProps = {}) {
   const {
     currentView,
     setCurrentView,
@@ -54,6 +60,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
   const [isPullingCloud, setIsPullingCloud] = useState(false)
   const [isForcingCloud, setIsForcingCloud] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const mobileMenuRef = useModalDialog(isMobileMenuOpen, () => setIsMobileMenuOpen(false))
   const { t } = useTranslation(['common', 'auth'])
   const inRouter = useInRouterContext()
 
@@ -76,7 +83,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
   }[] = [
     {
       id: 'calendar',
-      path: '/',
+      path: calendarPath,
       label: t('nav.calendar', { defaultValue: 'Calendário de Escalas' }),
       icon: CalendarDays,
       end: true,
@@ -192,7 +199,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
   const bottomNavItems = [
     {
       id: 'calendar' as const,
-      path: '/',
+      path: calendarPath,
       label: t('common:navShort.calendar'),
       icon: CalendarDays,
       end: true,
@@ -229,11 +236,12 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
       {/* 2. Mobile Full-Screen Menu Overlay */}
       {isMobileMenuOpen && (
         <div
+          ref={mobileMenuRef}
           role="dialog"
           aria-modal="true"
           aria-label={t('common:appName')}
           data-testid="mobile-fullscreen-menu"
-          className="fixed inset-0 z-50 bg-white dark:bg-slate-900 flex flex-col justify-between p-5 overflow-y-auto animate-in fade-in duration-200 md:hidden text-slate-900 dark:text-slate-100"
+          className="outline-hidden fixed inset-0 z-50 bg-white dark:bg-slate-900 flex flex-col justify-between p-5 overflow-y-auto animate-in fade-in duration-200 md:hidden text-slate-900 dark:text-slate-100"
         >
           {/* Top Bar of Mobile Menu */}
           <div>
@@ -396,7 +404,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
                 aria-label={t('common:actions.forceCloud')}
                 className="w-full flex items-center justify-center gap-3 px-4 py-3 rounded-2xl border border-amber-200 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-sm font-bold shadow-xs hover:bg-amber-100 dark:hover:bg-amber-900/50 transition disabled:opacity-50"
               >
-                <div className="w-5 h-5 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
+                <div className="w-5 h-5 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-400">
                   <CloudUpload
                     className={`w-5 h-5 ${isForcingCloud ? 'animate-bounce' : ''}`}
                   />
@@ -420,7 +428,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
             >
               <div className="w-5 h-5 flex items-center justify-center shrink-0 text-indigo-600 dark:text-indigo-400">
                 {exportSuccess ? (
-                  <Check className="w-5 h-5 text-emerald-500" />
+                  <Check className="w-5 h-5 text-emerald-700" />
                 ) : (
                   <Download className="w-5 h-5" />
                 )}
@@ -528,9 +536,9 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
               >
                 <div className="w-6 h-6 flex items-center justify-center shrink-0">
                   {isSyncEnabled ? (
-                    <Cloud className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <Cloud className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                   ) : (
-                    <CloudOff className="w-4 h-4 text-slate-500" />
+                    <CloudOff className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                   )}
                 </div>
                 <span className="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap overflow-hidden">
@@ -660,7 +668,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
               aria-label={t('common:actions.forceCloud')}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-amber-200/80 dark:border-amber-900/60 bg-amber-50/50 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-900/40 text-amber-800 dark:text-amber-200 text-xs font-semibold shadow-2xs transition-colors disabled:opacity-50"
             >
-              <div className="w-5 h-5 flex items-center justify-center shrink-0 text-amber-600 dark:text-amber-400">
+              <div className="w-5 h-5 flex items-center justify-center shrink-0 text-amber-700 dark:text-amber-400">
                 <CloudUpload
                   className={`w-5 h-5 ${isForcingCloud ? 'animate-bounce' : ''}`}
                 />
@@ -684,7 +692,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
           >
             <div className="w-5 h-5 flex items-center justify-center shrink-0 text-indigo-600 dark:text-indigo-400">
               {exportSuccess ? (
-                <Check className="w-4 h-4 text-emerald-500" />
+                <Check className="w-4 h-4 text-emerald-700" />
               ) : (
                 <Download className="w-5 h-5" />
               )}
@@ -744,7 +752,7 @@ export function HoverSidebar({ isProdOverride }: HoverSidebarProps = {}) {
               aria-label={t('common:actions.logout')}
               className="w-full flex items-center gap-3 px-3 py-2 rounded-xl border border-rose-200/80 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20 hover:bg-rose-100 dark:hover:bg-rose-900/40 text-rose-700 dark:text-rose-300 text-xs font-semibold shadow-2xs transition-colors"
             >
-              <div className="w-5 h-5 flex items-center justify-center shrink-0 text-rose-600 dark:text-rose-400">
+              <div className="w-5 h-5 flex items-center justify-center shrink-0 text-rose-700 dark:text-rose-400">
                 <LogOut className="w-4 h-4" />
               </div>
               <span className="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap overflow-hidden">

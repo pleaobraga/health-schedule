@@ -170,6 +170,8 @@ export function Select({
 
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Keeps the key from also closing the dialog the field is in
+        event.stopPropagation()
         setIsOpen(false)
         triggerRef.current?.focus()
       }
@@ -298,7 +300,7 @@ export function Select({
       >
         <span className="truncate text-left">{displayLabel}</span>
         <ChevronDown
-          className={`h-4 w-4 shrink-0 text-slate-400 dark:text-slate-500 transition-transform duration-200 ${
+          className={`h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400 transition-transform duration-200 ${
             isOpen ? 'rotate-180' : ''
           }`}
         />
@@ -347,7 +349,7 @@ export function Select({
                 >
                   <span className="absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
                     {isSelected && (
-                      <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <Check className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-400" />
                     )}
                   </span>
                   <span className="truncate text-left">{opt.label}</span>

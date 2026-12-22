@@ -340,7 +340,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
                 }`}
               >
                 {cloudFeedback.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-rose-500 shrink-0" />
                 )}
@@ -394,7 +394,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
             <div
               className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-colors ${
                 selectedFile
-                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400'
                   : 'bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400'
               }`}
             >
@@ -423,7 +423,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
                     </span>{' '}
                     {t('import:dropzone.orDrag')}
                   </p>
-                  <p className="text-xs text-slate-400 dark:text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     {t('import:dropzone.supportHint')}
                   </p>
                 </div>
@@ -440,7 +440,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
               <AlertCircle className="w-5 h-5 shrink-0 mt-0.5 text-red-500" />
               <div className="space-y-1">
                 <span className="font-bold">{t('import:dropzone.errorTitle')}</span>
-                <p className="text-xs sm:text-sm text-red-600 dark:text-red-300">
+                <p className="text-xs sm:text-sm text-red-700 dark:text-red-300">
                   {errorMessage}
                 </p>
               </div>
@@ -459,7 +459,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
             <div className="space-y-5 animate-in fade-in slide-in-from-bottom-2 duration-300">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                  <CheckCircle2 className="w-5 h-5 text-emerald-700" />
                   <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                     {t('import:preview.title')}
                   </h4>
@@ -467,7 +467,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
                 <button
                   type="button"
                   onClick={handleClear}
-                  className="text-xs font-semibold text-slate-500 hover:text-red-600 dark:hover:text-red-400 flex items-center gap-1 transition-colors"
+                  className="text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-red-700 dark:hover:text-red-400 flex items-center gap-1 transition-colors"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   {t('import:preview.remove')}
@@ -488,7 +488,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800">
                   <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                    <Users className="w-4 h-4 text-emerald-500" />
+                    <Users className="w-4 h-4 text-emerald-700" />
                     {t('import:preview.staff')}
                   </div>
                   <div className="text-2xl font-black text-slate-900 dark:text-white">
@@ -508,7 +508,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
 
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/60 dark:border-slate-800">
                   <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
-                    <Sparkles className="w-4 h-4 text-amber-500" />
+                    <Sparkles className="w-4 h-4 text-amber-700" />
                     {t('import:preview.events')}
                   </div>
                   <div className="text-2xl font-black text-slate-900 dark:text-white">
@@ -537,7 +537,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
                       </span>
                     ))}
                     {parsedData.people.length > 10 && (
-                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-500">
+                      <span className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
                         {t('import:preview.othersCount', { count: parsedData.people.length - 10 })}
                       </span>
                     )}
@@ -547,7 +547,7 @@ export function ImportView({ embedded = false }: ImportViewProps) {
 
               {isStorageEmpty === false && (
                 <div className="p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 flex items-start gap-2.5 text-amber-800 dark:text-amber-200 text-xs">
-                  <AlertCircle className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                   <span>{t('import:preview.existingDataNotice')}</span>
                 </div>
               )}

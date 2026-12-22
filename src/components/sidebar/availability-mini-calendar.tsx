@@ -1,7 +1,9 @@
 import { Sparkles, Eraser, CheckSquare, Calendar } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear, getDaysCountInMonth } from '../../utils/date-utils'
+import { formatQuantity } from '../../utils/shift-rate-utils'
 
 export interface AvailabilityMiniCalendarProps {
   month: string // 'YYYY-MM'
@@ -65,7 +67,7 @@ export function AvailabilityMiniCalendar({
           onClick={selectEven}
           className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-sm bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition"
         >
-          <CheckSquare className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+          <CheckSquare className="w-3 h-3 text-emerald-700 dark:text-emerald-400" />
           {t('people:monthAvailability.evenDays')}
         </button>
         <button
@@ -73,7 +75,7 @@ export function AvailabilityMiniCalendar({
           onClick={selectOdd}
           className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-sm bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition"
         >
-          <CheckSquare className="w-3 h-3 text-amber-600 dark:text-amber-400" />
+          <CheckSquare className="w-3 h-3 text-amber-700 dark:text-amber-400" />
           {t('people:monthAvailability.oddDays')}
         </button>
         <button
@@ -87,7 +89,7 @@ export function AvailabilityMiniCalendar({
         <button
           type="button"
           onClick={clearAll}
-          className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-sm bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 text-rose-600 dark:text-rose-400 transition ml-auto"
+          className="flex items-center gap-1 text-[11px] font-medium px-2 py-1 rounded-sm bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-slate-200 dark:border-slate-700 text-rose-700 dark:text-rose-400 transition ml-auto"
         >
           <Eraser className="w-3 h-3 text-rose-500" />
           {t('people:monthAvailability.clear')}
@@ -107,7 +109,7 @@ export function AvailabilityMiniCalendar({
               onClick={() => toggleDay(day)}
               style={
                 isSelected
-                  ? { backgroundColor: accentColor, color: '#ffffff', borderColor: accentColor }
+                  ? { backgroundColor: getReadableBackground(accentColor), color: '#ffffff', borderColor: getReadableBackground(accentColor) }
                   : undefined
               }
               className={`min-h-8 py-1 px-0.5 text-xs font-medium rounded-lg flex flex-col items-center justify-center transition-all ${
@@ -118,8 +120,8 @@ export function AvailabilityMiniCalendar({
             >
               <span>{day}</span>
               {hasRate && (
-                <span className="text-[9px] font-bold opacity-90 leading-tight">
-                  {`${t('people:monthAvailability.currencySymbol')}${rate}`}
+                <span className="text-[9px] font-bold leading-tight">
+                  {`${t('people:monthAvailability.currencySymbol')}${formatQuantity(rate, i18n.language)}`}
                 </span>
               )}
             </button>

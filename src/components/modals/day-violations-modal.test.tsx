@@ -72,7 +72,7 @@ describe('DayViolationsModal', () => {
     ).toBeInTheDocument()
   })
 
-  it('calls onClose from the close button', () => {
+  it('calls onClose from the X and from the footer button', () => {
     const onClose = vi.fn()
     render(
       <DayViolationsModal
@@ -86,9 +86,10 @@ describe('DayViolationsModal', () => {
       />
     )
 
-    const closeBtn = screen.getByRole('button', { name: /fechar/i })
-    fireEvent.click(closeBtn)
-    expect(onClose).toHaveBeenCalledTimes(1)
+    const closeButtons = screen.getAllByRole('button', { name: 'Fechar' })
+    expect(closeButtons).toHaveLength(2)
+    for (const closeButton of closeButtons) fireEvent.click(closeButton)
+    expect(onClose).toHaveBeenCalledTimes(2)
   })
 })
 

@@ -1,6 +1,8 @@
 import { AlertTriangle, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+
 export interface ConfirmOverwriteModalProps {
   isOpen: boolean
   onConfirm: () => void
@@ -16,10 +18,13 @@ export function ConfirmOverwriteModal({
 }: ConfirmOverwriteModalProps) {
   const { t } = useTranslation(['import', 'common'])
 
+  const dialogRef = useModalDialog(isOpen, onCancel, { isLocked: isRestoring })
+
   if (!isOpen) return null
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="overwrite-modal-title"
@@ -31,13 +36,13 @@ export function ConfirmOverwriteModal({
           onClick={onCancel}
           disabled={isRestoring}
           aria-label={t('common:close')}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+          className="absolute top-4 right-4 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="modal-body flex items-start gap-4 p-6 pr-12">
-          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200/80 dark:border-amber-800/80">
+          <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-200/80 dark:border-amber-800/80">
             <AlertTriangle className="w-6 h-6 stroke-[2.2]" />
           </div>
 

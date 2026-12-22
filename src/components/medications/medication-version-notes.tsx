@@ -25,7 +25,7 @@ export function MedicationVersionNotes({
     <div data-testid="medication-version-notes" className="mt-1">
       <span
         className={cn(
-          'block text-[11px] font-bold text-slate-500',
+          'block text-[11px] font-bold text-slate-500 dark:text-slate-400',
           !printable && 'dark:text-slate-400',
         )}
       >

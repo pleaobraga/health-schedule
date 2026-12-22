@@ -113,6 +113,8 @@ export function LanguageSelector({
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        // Keeps the key from also closing the mobile menu
+        event.stopPropagation()
         setIsOpen(false)
       }
     }
@@ -185,7 +187,7 @@ export function LanguageSelector({
           <div className="opacity-0 group-hover/sidebar:opacity-100 transition-opacity duration-200 whitespace-nowrap overflow-hidden flex items-center justify-between flex-1 min-w-0">
             <span className="truncate">{currentOption.label}</span>
             <ChevronDown
-              className={`w-3.5 h-3.5 text-slate-400 shrink-0 ml-1 transition-transform duration-200 ${
+              className={`w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0 ml-1 transition-transform duration-200 ${
                 isOpen ? 'rotate-180' : ''
               }`}
             />
@@ -205,7 +207,7 @@ export function LanguageSelector({
           </div>
           <span>{currentOption.label}</span>
           <ChevronDown
-            className={`w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0 ${
+            className={`w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 shrink-0 ${
               isOpen ? 'rotate-180' : ''
             }`}
           />
@@ -224,7 +226,7 @@ export function LanguageSelector({
             <span className="truncate">{currentOption.label}</span>
           </div>
           <ChevronDown
-            className={`w-4 h-4 text-slate-500 transition-transform duration-200 shrink-0 ${
+            className={`w-4 h-4 text-slate-500 dark:text-slate-400 transition-transform duration-200 shrink-0 ${
               isOpen ? 'rotate-180' : ''
             }`}
           />
@@ -253,7 +255,7 @@ export function LanguageSelector({
               variant === 'menu' ? 'min-w-[200px]' : 'min-w-[200px] max-w-xs'
             } bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-xl p-1.5 animate-in fade-in zoom-in-95 duration-150 overflow-y-auto custom-scrollbar`}
           >
-            <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800/60 mb-1">
+            <div className="px-2.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800/60 mb-1">
               <Globe className="w-3 h-3" />
               <span>{t('languages.title')}</span>
             </div>

@@ -22,6 +22,7 @@ import { MonthAvailabilityModal } from './month-availability-modal'
 import { PersonCard } from './person-card'
 import { useListOrder } from '../../hooks/use-list-order'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear } from '../../utils/date-utils'
 import { sortByListOrder } from '../../utils/list-order'
 import { SortableList } from '../common/sortable-list'
@@ -231,7 +232,7 @@ export function Sidebar() {
           {/* Section Header */}
           <div
             onClick={() => toggleSection('dailyShifts')}
-            className="p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
+            className="@container p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-7 h-7 rounded-lg bg-violet-50 dark:bg-violet-950/60 border border-violet-100 dark:border-violet-800/60 flex items-center justify-center text-violet-600 dark:text-violet-400 shrink-0">
@@ -261,7 +262,7 @@ export function Sidebar() {
                 className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-white bg-violet-600 hover:bg-violet-700 active:bg-violet-800 rounded-lg shadow-2xs transition"
               >
                 <CalendarDays className="w-3 h-3" />
-                <span className="hidden xs:inline">
+                <span className="hidden @xs:inline">
                   {t('people:sidebar.configureDailyShifts')}
                 </span>
               </button>
@@ -270,14 +271,14 @@ export function Sidebar() {
                 onClick={handleGoToShiftsManagement}
                 title={t('people:sidebar.manageShifts')}
                 aria-label={t('people:sidebar.manageShifts')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
               >
                 <Settings className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => toggleSection('dailyShifts')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
                 aria-label={
                   openSections.dailyShifts
                     ? t('people:sidebar.collapse')
@@ -329,7 +330,7 @@ export function Sidebar() {
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             <span
-                              style={{ backgroundColor: shift.color }}
+                              style={{ backgroundColor: getReadableBackground(shift.color) }}
                               className="px-2 py-0.5 rounded-md text-white font-extrabold text-[10px] shrink-0 shadow-2xs"
                             >
                               {shift.code}
@@ -381,7 +382,7 @@ export function Sidebar() {
           {/* Section Header */}
           <div
             onClick={() => toggleSection('people')}
-            className="p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
+            className="@container p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-100 dark:border-indigo-800/60 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
@@ -415,7 +416,7 @@ export function Sidebar() {
                 className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-white bg-indigo-600 hover:bg-indigo-700 active:bg-indigo-800 rounded-lg shadow-2xs transition"
               >
                 <UserPlus className="w-3 h-3" />
-                <span className="hidden xs:inline">
+                <span className="hidden @xs:inline">
                   {t('people:sidebar.linkButton')}
                 </span>
               </button>
@@ -425,7 +426,7 @@ export function Sidebar() {
                 onClick={handleGoToGlobalManagement}
                 title={t('people:sidebar.managePeople')}
                 aria-label={t('people:sidebar.managePeople')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
               >
                 <Settings className="w-3.5 h-3.5" />
               </button>
@@ -433,7 +434,7 @@ export function Sidebar() {
               <button
                 type="button"
                 onClick={() => toggleSection('people')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
                 aria-label={
                   openSections.people
                     ? t('people:sidebar.collapse')
@@ -456,13 +457,13 @@ export function Sidebar() {
               {monthPersons.length > 0 && (
                 <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 shrink-0">
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                    <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder={t('people:sidebar.searchPlaceholder')}
-                      className="w-full pl-7 pr-3 py-1 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 transition-colors"
+                      className="w-full pl-7 pr-3 py-1 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-hidden focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 transition-colors"
                     />
                   </div>
                 </div>
@@ -472,7 +473,7 @@ export function Sidebar() {
               <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5 min-h-0 custom-scrollbar">
                 {monthPersons.length === 0 ? (
                   <div className="text-center py-6 px-3 flex flex-col items-center justify-center h-full">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-2">
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-500 dark:text-slate-400 mb-2">
                       <Users className="w-5 h-5" />
                     </div>
                     <h3 className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -480,7 +481,7 @@ export function Sidebar() {
                     </h3>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 max-w-[200px] leading-relaxed">
                       {t('people:sidebar.emptyDesc')}{' '}
-                      <strong className="capitalize">
+                      <strong>
                         {formatMonthYear(currentMonth, i18n.language)}
                       </strong>
                       .
@@ -587,10 +588,10 @@ export function Sidebar() {
           {/* Section Header */}
           <div
             onClick={() => toggleSection('rules')}
-            className="p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
+            className="@container p-3 sm:px-4 py-2.5 bg-slate-50/70 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 cursor-pointer flex items-center justify-between shrink-0 transition"
           >
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
                 <ShieldCheck className="w-3.5 h-3.5" />
               </div>
               <div className="min-w-0">
@@ -615,10 +616,10 @@ export function Sidebar() {
                 onClick={() => setIsAddRulesModalOpen(true)}
                 title={t('people:sidebar.linkRulesButtonTooltip')}
                 aria-label={t('people:sidebar.linkRulesButtonTooltip')}
-                className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 rounded-lg shadow-2xs transition"
+                className="flex items-center gap-1 px-2 py-1 text-[11px] font-semibold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 rounded-lg shadow-2xs transition"
               >
                 <ShieldCheck className="w-3 h-3" />
-                <span className="hidden xs:inline">
+                <span className="hidden @xs:inline">
                   {t('people:sidebar.linkButton')}
                 </span>
               </button>
@@ -627,14 +628,14 @@ export function Sidebar() {
                 onClick={handleGoToRulesManagement}
                 title={t('people:sidebar.manageRules')}
                 aria-label={t('people:sidebar.manageRules')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
               >
                 <Settings className="w-3.5 h-3.5" />
               </button>
               <button
                 type="button"
                 onClick={() => toggleSection('rules')}
-                className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
+                className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
                 aria-label={
                   openSections.rules
                     ? t('people:sidebar.collapse')
@@ -656,7 +657,7 @@ export function Sidebar() {
               <div className="flex-1 overflow-y-auto p-2.5 space-y-2 min-h-0 custom-scrollbar">
                 {activeRules.length === 0 ? (
                   <div className="text-center py-6 px-3 flex flex-col items-center justify-center">
-                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-400 dark:text-slate-500 mb-2">
+                    <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800/80 flex items-center justify-center text-slate-500 dark:text-slate-400 mb-2">
                       <ShieldCheck className="w-5 h-5" />
                     </div>
                     <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -664,7 +665,7 @@ export function Sidebar() {
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-[200px] mt-0.5 mb-3 leading-tight">
                       {t('people:sidebar.emptyRulesDesc')}{' '}
-                      <strong className="capitalize">
+                      <strong>
                         {formatMonthYear(currentMonth, i18n.language)}
                       </strong>
                       .
@@ -672,7 +673,7 @@ export function Sidebar() {
                     <button
                       type="button"
                       onClick={() => setIsAddRulesModalOpen(true)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                      className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-xs transition"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{t('people:sidebar.addRulesToMonth')}</span>
@@ -760,7 +761,7 @@ export function Sidebar() {
 
                             {/* Parameters summary */}
                             {paramSummary && (
-                              <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
+                              <p className="text-[10px] font-semibold text-slate-500 dark:text-slate-400 mt-0.5">
                                 {paramSummary}
                               </p>
                             )}
@@ -784,7 +785,7 @@ export function Sidebar() {
                             aria-label={t('people:sidebar.removeRuleTooltip', {
                               name: rule.name,
                             })}
-                            className="p-1 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0"
+                            className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition shrink-0"
                           >
                             <X className="w-4 h-4" />
                           </button>

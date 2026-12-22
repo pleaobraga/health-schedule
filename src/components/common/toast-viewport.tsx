@@ -9,12 +9,12 @@ const TOAST_STYLES: Record<ToastType, { icon: typeof Info; className: string; ic
   success: {
     icon: CheckCircle2,
     className: 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/90',
-    iconClassName: 'text-emerald-600 dark:text-emerald-400',
+    iconClassName: 'text-emerald-700 dark:text-emerald-400',
   },
   error: {
     icon: AlertCircle,
     className: 'border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/90',
-    iconClassName: 'text-rose-600 dark:text-rose-400',
+    iconClassName: 'text-rose-700 dark:text-rose-400',
   },
   info: {
     icon: Info,
@@ -48,7 +48,7 @@ export function ToastViewport() {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label={t('common:actions.close')}
-              className="p-0.5 -m-0.5 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
+              className="p-0.5 -m-0.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

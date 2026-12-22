@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear } from '../../utils/date-utils'
 
 import type { ShiftDefinition } from '../../types'
@@ -46,15 +48,7 @@ export function AddMonthShiftsModal({
     }
   }, [isOpen])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -83,6 +77,7 @@ export function AddMonthShiftsModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-month-shifts-title"
@@ -103,13 +98,13 @@ export function AddMonthShiftsModal({
                 >
                   {t('people:addMonthShifts.title')}
                 </h3>
-                <span className="text-[11px] font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 px-2 py-0.5 rounded-full border border-violet-100 dark:border-violet-800">
+                <span className="text-[11px] font-bold text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/60 px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 border-violet-100 dark:border-violet-800">
                   {eligibleShifts.length === 1
                     ? t('people:addMonthShifts.available', { count: eligibleShifts.length })
                     : t('people:addMonthShifts.availablePlural', { count: eligibleShifts.length })}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('people:addMonthShifts.scheduleOf', { month: monthFormatted })}
               </p>
             </div>
@@ -120,7 +115,7 @@ export function AddMonthShiftsModal({
             onClick={onClose}
             title={t('common:actions.close', { defaultValue: 'Fechar' })}
             aria-label={t('common:actions.close', { defaultValue: 'Fechar' })}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -130,7 +125,7 @@ export function AddMonthShiftsModal({
         <div className="modal-body p-6 flex-1 overflow-y-auto space-y-4">
           {eligibleShifts.length === 0 ? (
             <div className="text-center py-12 px-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto mb-3">
                 <Clock className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -161,19 +156,19 @@ export function AddMonthShiftsModal({
               {/* Filter and Bulk Selection */}
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between pb-1">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                   <input
                     type="text"
                     value={modalSearch}
                     onChange={(e) => setModalSearch(e.target.value)}
                     placeholder={t('people:addMonthShifts.filterPlaceholder')}
-                    className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-violet-500 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                    className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-violet-500 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                   />
                   {modalSearch && (
                     <button
                       type="button"
                       onClick={() => setModalSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-600 p-1"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -192,7 +187,7 @@ export function AddMonthShiftsModal({
                     </>
                   ) : (
                     <>
-                      <Square className="w-4 h-4 text-slate-400" />
+                      <Square className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                       <span>
                         {t('people:addMonthShifts.selectAll', { count: eligibleShifts.length })}
                       </span>
@@ -203,7 +198,7 @@ export function AddMonthShiftsModal({
 
               {/* Grid of Shifts */}
               {filteredEligible.length === 0 ? (
-                <div className="text-center py-8 text-xs text-slate-500">
+                <div className="text-center py-8 text-xs text-slate-500 dark:text-slate-400">
                   {t('people:addMonthShifts.noMatch', { query: modalSearch })}
                 </div>
               ) : (
@@ -223,7 +218,7 @@ export function AddMonthShiftsModal({
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           <span
-                            style={{ backgroundColor: shift.color }}
+                            style={{ backgroundColor: getReadableBackground(shift.color) }}
                             className="px-2 py-0.5 rounded-md text-white font-extrabold text-[10px] shrink-0 shadow-2xs"
                           >
                             {shift.code}
@@ -260,7 +255,7 @@ export function AddMonthShiftsModal({
         </div>
 
         {/* Footer */}
-        <div className="modal-footer px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-3 shrink-0">
+        <div className="modal-footer px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {eligibleShifts.length > 0 && (
               <span
@@ -274,7 +269,7 @@ export function AddMonthShiftsModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}

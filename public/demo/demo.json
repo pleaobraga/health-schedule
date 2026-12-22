@@ -1,6 +1,5 @@
 {
   "exportedAt": "2026-10-20T21:45:00.000Z",
-  "theme": "dark",
   "people": [
     { "id": "p_seed_01", "name": "Dra. Camila Santos", "color": "#2563eb", "active": true },
     { "id": "p_seed_02", "name": "Dr. Lucas Rocha", "color": "#059669", "active": true },

@@ -87,7 +87,9 @@ export function RootLayout() {
       className="min-h-screen lg:h-screen w-screen overflow-x-hidden lg:overflow-hidden bg-slate-100/70 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col md:flex-row font-sans transition-colors pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-16"
     >
       {/* 1. Global Navigation: Hover Sidebar (Desktop fixed left / Mobile top header + fullscreen menu) */}
-      <HoverSidebar />
+      <HoverSidebar
+        calendarPath={location.pathname === '/calendario' ? '/calendario' : '/'}
+      />
 
       {/* 2. Main Content Area: Renders the active route through Outlet */}
       <div className="flex-1 min-h-screen lg:h-full overflow-y-auto lg:overflow-hidden flex flex-col min-w-0 custom-scrollbar">

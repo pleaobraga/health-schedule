@@ -5,6 +5,7 @@ import { X, UserPlus, Mail, Lock, User as UserIcon, ShieldCheck, Eye, EyeOff, Al
 import React, { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { firebaseConfig, requireDb } from '../../services/firebase'
 
 import type { UserRole } from '../../context/auth-context'
@@ -28,6 +29,8 @@ export function CreateUserModal({
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  const dialogRef = useModalDialog(isOpen, onClose, { isLocked: isSubmitting })
 
   if (!isOpen) return null
 
@@ -99,6 +102,7 @@ export function CreateUserModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-create-user-title"
@@ -129,7 +133,7 @@ export function CreateUserModal({
             onClick={onClose}
             aria-label={t('common:close')}
             disabled={isSubmitting}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -144,7 +148,7 @@ export function CreateUserModal({
                 role="alert"
                 className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs"
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-400" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -157,7 +161,7 @@ export function CreateUserModal({
                 {t('users:createModal.name')} *
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                   <UserIcon className="w-4 h-4" />
                 </div>
                 <input
@@ -168,7 +172,7 @@ export function CreateUserModal({
                   onChange={(e) => setName(e.target.value)}
                   placeholder={t('users:createModal.namePlaceholder')}
                   disabled={isSubmitting}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
                 />
               </div>
             </div>
@@ -182,7 +186,7 @@ export function CreateUserModal({
                 {t('users:createModal.email')} *
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                   <Mail className="w-4 h-4" />
                 </div>
                 <input
@@ -193,7 +197,7 @@ export function CreateUserModal({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder={t('users:createModal.emailPlaceholder')}
                   disabled={isSubmitting}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
                 />
               </div>
             </div>
@@ -207,7 +211,7 @@ export function CreateUserModal({
                 {t('users:createModal.password')} *
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                   <Lock className="w-4 h-4" />
                 </div>
                 <input
@@ -219,14 +223,14 @@ export function CreateUserModal({
                   onChange={(e) => setTempPassword(e.target.value)}
                   placeholder={t('users:createModal.passwordPlaceholder')}
                   disabled={isSubmitting}
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition"
                 />
                 <button
                   type="button"
                   aria-label={showPassword ? t('users:createModal.hidePassword') : t('users:createModal.showPassword')}
                   onClick={() => setShowPassword(!showPassword)}
                   tabIndex={-1}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 transition"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 dark:text-slate-400 hover:text-slate-600 transition"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -257,7 +261,7 @@ export function CreateUserModal({
                   <UserIcon className="w-4 h-4 shrink-0 text-indigo-600 dark:text-indigo-400" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold">{t('users:createModal.roleUserTitle')}</span>
-                    <span className="text-[10px] text-slate-500 font-normal">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                       {t('users:createModal.roleUserDesc')}
                     </span>
                   </div>
@@ -278,10 +282,10 @@ export function CreateUserModal({
                     onChange={() => setRole('admin')}
                     className="sr-only"
                   />
-                  <ShieldCheck className="w-4 h-4 shrink-0 text-amber-500" />
+                  <ShieldCheck className="w-4 h-4 shrink-0 text-amber-700" />
                   <div className="flex flex-col">
                     <span className="text-xs font-bold">{t('users:createModal.roleAdminTitle')}</span>
-                    <span className="text-[10px] text-slate-500 font-normal">
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                       {t('users:createModal.roleAdminDesc')}
                     </span>
                   </div>

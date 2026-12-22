@@ -1,6 +1,9 @@
 import { AlertCircle, AlertTriangle, X, ShieldAlert, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
+
 import type { ValidationError, Person, ShiftRule } from '../../types'
 
 export interface DayViolationsModalProps {
@@ -22,6 +25,8 @@ export function DayViolationsModal({
   shiftRules,
 }: DayViolationsModalProps) {
   const { t } = useTranslation(['calendar', 'common'])
+
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -58,8 +63,10 @@ export function DayViolationsModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="day-violations-modal-title"
       data-testid="day-violations-modal"
       className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn"
       onClick={onClose}
@@ -71,11 +78,14 @@ export function DayViolationsModal({
         {/* Header */}
         <div className="modal-header flex items-start justify-between px-6 pt-6 pb-3 border-b border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-200 dark:border-rose-900/60">
+            <div className="w-10 h-10 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-200 dark:border-rose-900/60">
               <ShieldAlert className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              <h2
+                id="day-violations-modal-title"
+                className="text-base font-bold text-slate-900 dark:text-white"
+              >
                 {t('calendar:validation.dayViolationsModal.title', { date: formattedDate })}
               </h2>
               <div className="flex items-center gap-2 mt-0.5">
@@ -96,7 +106,9 @@ export function DayViolationsModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            title={t('common:actions.close')}
+            aria-label={t('common:actions.close')}
+            className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-4 h-4" />
           </button>
@@ -124,7 +136,7 @@ export function DayViolationsModal({
                       className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         isError
                           ? 'bg-rose-600 text-white'
-                          : 'bg-amber-500 text-white'
+                          : 'bg-amber-700 text-white'
                       }`}
                     >
                       {isError ? (
@@ -144,7 +156,7 @@ export function DayViolationsModal({
 
                   {person && (
                     <span
-                      style={{ backgroundColor: person.color }}
+                      style={{ backgroundColor: getReadableBackground(person.color) }}
                       className="px-2 py-0.5 rounded-full text-white text-[10px] font-bold shadow-2xs shrink-0"
                     >
                       {person.name}
@@ -167,9 +179,9 @@ export function DayViolationsModal({
         </div>
 
         {/* Guidance Footer */}
-        <div className="modal-footer px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500">
+        <div className="modal-footer px-6 py-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <div className="flex items-center gap-1.5">
-            <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+            <Check className="w-4 h-4 text-emerald-700 dark:text-emerald-400 shrink-0" />
             <span>{t('calendar:validation.dayViolationsModal.howToFixText')}</span>
           </div>
 

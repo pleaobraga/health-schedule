@@ -473,6 +473,20 @@ describe('guestSeedLoader', () => {
       expect(StorageService.hasCheckedOnboarding()).toBe(true)
     })
 
+    it('keeps the theme chosen before the demo data was loaded', async () => {
+      localStorage.setItem('theme', 'light')
+      useScheduleStore.setState({ isDarkMode: false })
+      vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...demoJson, theme: 'dark' }),
+      } as Response)
+
+      await loadGuestSeedData()
+
+      expect(localStorage.getItem('theme')).toBe('light')
+      expect(useScheduleStore.getState().isDarkMode).toBe(false)
+    })
+
     it('saves the snapshot to the active guest profile when there is one', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
         ok: true,

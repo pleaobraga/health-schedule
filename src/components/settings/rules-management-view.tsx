@@ -17,7 +17,9 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useListOrder } from '../../hooks/use-list-order'
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import { sortByListOrder } from '../../utils/list-order'
 import { SortableList } from '../common/sortable-list'
 import { Select } from '../ui/select'
@@ -63,6 +65,9 @@ export function RulesManagementView() {
   const [specificDaysOfWeek, setSpecificDaysOfWeek] = useState<number[]>([1, 2, 3, 4, 5])
   const [targetShiftIds, setTargetShiftIds] = useState<string[]>([])
   const [enabledByDefault, setEnabledByDefault] = useState(true)
+
+  const formDialogRef = useModalDialog(isModalOpen, () => setIsModalOpen(false))
+  const deleteDialogRef = useModalDialog(deleteConfirmId !== null, () => setDeleteConfirmId(null))
 
   const { order: ruleOrder, handleReorder } = useListOrder('rules')
   const sortedRules = sortByListOrder(shiftRules, ruleOrder)
@@ -294,13 +299,13 @@ export function RulesManagementView() {
       {/* Search and Stats */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder={t('settings:rules.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-2xs transition"
+            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-2xs transition"
           />
         </div>
 
@@ -378,7 +383,7 @@ export function RulesManagementView() {
 
                         {/* Type Badge */}
                         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-                          <Layers className="w-3 h-3 text-slate-400" />
+                          <Layers className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                           {t(`settings:rules.types.${rule.type}`)}
                         </span>
                       </div>
@@ -423,7 +428,7 @@ export function RulesManagementView() {
                     <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
                       {rule.parameters.scope && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.scope')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -434,7 +439,7 @@ export function RulesManagementView() {
 
                       {rule.parameters.maxOccurrences !== undefined && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.maxOccurrences')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -445,7 +450,7 @@ export function RulesManagementView() {
 
                       {rule.parameters.maxHours !== undefined && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.maxHours')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -456,7 +461,7 @@ export function RulesManagementView() {
 
                       {rule.parameters.minRestHours !== undefined && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.minRestHours')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -467,7 +472,7 @@ export function RulesManagementView() {
 
                       {rule.parameters.consecutiveDaysLimit !== undefined && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.consecutiveDaysLimit')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -478,7 +483,7 @@ export function RulesManagementView() {
 
                       {rule.parameters.maxPeople !== undefined && (
                         <div className="flex items-center justify-between">
-                          <span className="text-slate-400 font-medium">
+                          <span className="text-slate-500 dark:text-slate-400 font-medium">
                             {t('settings:rules.maxPeoplePerShift')}:
                           </span>
                           <span className="font-semibold text-slate-700 dark:text-slate-200">
@@ -488,12 +493,12 @@ export function RulesManagementView() {
                       )}
 
                       <div className="flex items-center justify-between pt-1 border-t border-slate-200/60 dark:border-slate-700/60">
-                        <span className="text-slate-400 font-medium">
+                        <span className="text-slate-500 dark:text-slate-400 font-medium">
                           {t('settings:rules.targetShifts')}:
                         </span>
                         <div className="flex items-center gap-1 flex-wrap justify-end">
                           {!rule.parameters.targetShiftIds || rule.parameters.targetShiftIds.length === 0 ? (
-                            <span className="text-[11px] text-slate-500 italic">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400 italic">
                               {t('settings:rules.allShiftsOption')}
                             </span>
                           ) : (
@@ -503,7 +508,7 @@ export function RulesManagementView() {
                                 <span
                                   key={sId}
                                   style={{
-                                    backgroundColor: sDef?.color || '#64748B',
+                                    backgroundColor: getReadableBackground(sDef?.color || '#64748B'),
                                   }}
                                   className="px-1.5 py-0.5 rounded-sm text-[10px] font-bold text-white shadow-2xs"
                                 >
@@ -523,7 +528,7 @@ export function RulesManagementView() {
                       type="button"
                       onClick={() => handleOpenEditModal(rule)}
                       title={t('settings:rules.edit')}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                      className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                     </button>
@@ -532,7 +537,7 @@ export function RulesManagementView() {
                       type="button"
                       onClick={() => duplicateShiftRule(rule.id)}
                       title={t('settings:rules.duplicate')}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                      className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                     >
                       <Copy className="w-3.5 h-3.5" />
                     </button>
@@ -541,7 +546,7 @@ export function RulesManagementView() {
                       type="button"
                       onClick={() => setDeleteConfirmId(rule.id)}
                       title={t('settings:rules.delete')}
-                      className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                      className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -555,15 +560,24 @@ export function RulesManagementView() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn">
+        <div
+          ref={deleteDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-rule-title"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn"
+        >
           <div className="modal-panel bg-white dark:bg-slate-900 rounded-2xl md:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden flex flex-col transition-colors">
             <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-rose-50/60 dark:bg-rose-950/30">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 shadow-2xs">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-700 dark:text-rose-400 shrink-0 shadow-2xs">
                   <AlertTriangle className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3
+                    id="delete-rule-title"
+                    className="text-base font-bold text-slate-900 dark:text-white"
+                  >
                     {t('settings:rules.delete')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -577,7 +591,7 @@ export function RulesManagementView() {
                 onClick={() => setDeleteConfirmId(null)}
                 title={t('common:actions.close')}
                 aria-label={t('common:actions.close')}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -606,21 +620,32 @@ export function RulesManagementView() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn">
+        <div
+          ref={formDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="rule-form-title"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs animate-fadeIn"
+        >
           <div className="modal-panel bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 max-w-lg w-full shadow-2xl">
             <div className="modal-header flex items-center justify-between px-6 pt-6 pb-3 border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2
+                  id="rule-form-title"
+                  className="text-base font-bold text-slate-900 dark:text-white"
+                >
                   {editingRule ? t('settings:rules.editRule') : t('settings:rules.newRule')}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setIsModalOpen(false)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                title={t('common:actions.close')}
+                aria-label={t('common:actions.close')}
+                className="p-1 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -711,7 +736,7 @@ export function RulesManagementView() {
 
                 {/* Conditional Parameter Inputs */}
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 space-y-3">
-                  <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                  <span className="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
                     {t('settings:rules.parametersTitle')}
                   </span>
 
@@ -925,7 +950,7 @@ export function RulesManagementView() {
                             className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition ${
                               isSelected
                                 ? 'bg-indigo-50 text-indigo-700 border-indigo-300 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-700 shadow-2xs'
-                                : 'bg-white text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:bg-slate-50'
+                                : 'bg-white text-slate-600 border-slate-200 dark:bg-slate-800 dark:text-slate-400 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
                             }`}
                           >
                             <span

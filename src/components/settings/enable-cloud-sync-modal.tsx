@@ -1,7 +1,8 @@
 import { CloudDownload, CloudUpload, RefreshCw, X } from 'lucide-react'
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 
 export type EnableCloudSyncChoice = 'push' | 'pull'
 
@@ -22,15 +23,7 @@ export function EnableCloudSyncModal({
   const { t } = useTranslation(['settings', 'common'])
   const isBusy = pendingChoice !== null
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isBusy) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose, isBusy])
+  const dialogRef = useModalDialog(isOpen, onClose, { isLocked: isBusy })
 
   if (!isOpen) return null
 
@@ -55,6 +48,7 @@ export function EnableCloudSyncModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="enable-cloud-sync-title"
@@ -66,7 +60,7 @@ export function EnableCloudSyncModal({
           onClick={onClose}
           disabled={isBusy}
           aria-label={t('common:actions.close')}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
+          className="absolute top-4 right-4 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>

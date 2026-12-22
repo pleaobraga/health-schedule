@@ -2,6 +2,8 @@ import { describe, it, expect } from 'vitest'
 
 import {
   calculateMonthExpensesSummary,
+  formatAmountInput,
+  formatQuantity,
   getPersonShiftRate,
   parseNumericRate,
 } from './shift-rate-utils'
@@ -9,6 +11,28 @@ import {
 import type { DailyExpense, MonthlyAvailability } from '../types'
 
 describe('shift-rate-utils', () => {
+  describe('formatAmountInput', () => {
+    it('uses the decimal separator of the language, with two decimals', () => {
+      expect(formatAmountInput(743.05, 'pt-BR')).toBe('743,05')
+      expect(formatAmountInput(57.8, 'pt-BR')).toBe('57,80')
+      expect(formatAmountInput(57.8, 'en-US')).toBe('57.80')
+    })
+
+    it.each(['pt-BR', 'en-US'])('is read back as the same number in %s', (language) => {
+      for (const amount of [0, 1, 57.8, 743.05, 1500, 1234567.89]) {
+        expect(parseNumericRate(formatAmountInput(amount, language))).toBe(amount)
+      }
+    })
+  })
+
+  describe('formatQuantity', () => {
+    it('shows decimals only when there are any', () => {
+      expect(formatQuantity(2, 'pt-BR')).toBe('2')
+      expect(formatQuantity(2.5, 'pt-BR')).toBe('2,5')
+      expect(formatQuantity(2.5, 'en-US')).toBe('2.5')
+    })
+  })
+
   describe('parseNumericRate', () => {
     it('parses numeric values in several formats', () => {
       expect(parseNumericRate('1500')).toBe(1500)

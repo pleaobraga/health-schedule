@@ -12,7 +12,7 @@
   "street": "Street / Address *",
   "streetPlaceholder": "E.g.: Paulista Avenue",
   "number": "Number *",
-  "numberPlaceholder": "E.g.: 1000 or N/A",
+  "numberPlaceholder": "1000 or N/A",
   "complement": "Complement",
   "complementPlaceholder": "E.g.: Suite 42, Building B",
   "complementAbbr": "Apt/Suite:",

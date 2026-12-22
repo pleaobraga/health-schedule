@@ -37,6 +37,7 @@ import {
   getExpenseLinesSummary,
   getItemLastPurchase,
 } from '../utils/expense-item-utils'
+import { formatQuantity } from '../utils/shift-rate-utils'
 
 import type {
   DailyExpense,
@@ -152,7 +153,7 @@ export function PurchasesView() {
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl md:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
         <div className="flex items-center gap-4 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-xs">
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-xs">
             <ShoppingBag className="w-6 h-6 stroke-[2.2]" />
           </div>
           <div className="min-w-0">
@@ -227,7 +228,7 @@ export function PurchasesView() {
               setExpenseToEdit(undefined)
               setIsPurchaseFormOpen(true)
             }}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 shadow-xs transition cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 shadow-xs transition cursor-pointer shrink-0"
           >
             <Plus className="w-4 h-4 stroke-[2.5]" />
             <span>{t('purchases:newPurchase')}</span>
@@ -244,7 +245,7 @@ export function PurchasesView() {
             </span>
             <span
               data-testid="purchases-kpi-total"
-              className="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1 block"
+              className="text-xl sm:text-2xl font-black text-emerald-700 dark:text-emerald-400 mt-1 block"
             >
               {formatBRL(kpis.monthTotal)}
             </span>
@@ -258,7 +259,7 @@ export function PurchasesView() {
                   })}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/70 dark:border-emerald-800/70 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
             <DollarSign className="w-5 h-5" />
           </div>
         </div>
@@ -298,7 +299,7 @@ export function PurchasesView() {
                   })}
             </span>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/70 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/70 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
             <Package className="w-5 h-5" />
           </div>
         </div>
@@ -376,7 +377,7 @@ export function PurchasesView() {
                         aria-label={t('purchases:list.viewItemHistory', {
                           name: item.name,
                         })}
-                        className="p-1.5 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer"
+                        className="p-1.5 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition cursor-pointer"
                       >
                         <History className="w-4 h-4" />
                       </button>
@@ -521,7 +522,7 @@ export function PurchasesView() {
           data-testid="purchases-empty-state"
           className="p-10 sm:p-14 text-center bg-white dark:bg-slate-900 rounded-2xl md:rounded-3xl border border-dashed border-slate-200 dark:border-slate-800 space-y-3"
         >
-          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto">
             {hasActiveSubFilters ? (
               <Filter className="w-6 h-6" />
             ) : (
@@ -558,7 +559,7 @@ export function PurchasesView() {
                   <div className="space-y-1.5 min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold">
-                        <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                        <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                         {formatDisplayDate(exp.date, i18n.language)}
                       </span>
 
@@ -592,7 +593,7 @@ export function PurchasesView() {
                   <div className="flex items-center justify-between sm:justify-end gap-3 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-slate-800 shrink-0">
                     <span
                       data-testid={`purchase-amount-${exp.id}`}
-                      className="text-lg font-black text-emerald-600 dark:text-emerald-400"
+                      className="text-lg font-black text-emerald-700 dark:text-emerald-400"
                     >
                       {formatBRL(exp.amount)}
                     </span>
@@ -625,7 +626,7 @@ export function PurchasesView() {
                         aria-label={t('purchases:list.deletePurchaseAria', {
                           description: exp.description,
                         })}
-                        className="p-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                        className="p-2 rounded-xl text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -660,7 +661,7 @@ export function PurchasesView() {
                                   title={t('purchases:list.viewItemHistory', {
                                     name: line.itemName,
                                   })}
-                                  className="font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-600 dark:hover:text-emerald-400 truncate text-left transition cursor-pointer"
+                                  className="font-bold text-slate-800 dark:text-slate-100 hover:text-emerald-700 dark:hover:text-emerald-400 truncate text-left transition cursor-pointer"
                                 >
                                   {line.itemName}
                                 </button>
@@ -669,7 +670,7 @@ export function PurchasesView() {
                                   className="px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-700 text-[10px] font-bold text-slate-700 dark:text-slate-200 shrink-0"
                                 >
                                   {t('purchases:list.quantityBadge', {
-                                    quantity: qty,
+                                    quantity: formatQuantity(qty, i18n.language),
                                   })}
                                 </span>
                               </div>
@@ -695,7 +696,7 @@ export function PurchasesView() {
                                       name: line.itemName,
                                     },
                                   )}
-                                  className="p-1 rounded-md text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition cursor-pointer"
+                                  className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 hover:bg-slate-200/60 dark:hover:bg-slate-700/60 transition cursor-pointer"
                                 >
                                   <History className="w-3.5 h-3.5" />
                                 </button>

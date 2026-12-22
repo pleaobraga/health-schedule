@@ -3,6 +3,8 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear } from '../../utils/date-utils'
 
 import type { Person } from '../../types'
@@ -46,15 +48,7 @@ export function AddMonthParticipantsModal({
     }
   }, [isOpen])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -83,6 +77,7 @@ export function AddMonthParticipantsModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-month-participants-title"
@@ -103,13 +98,13 @@ export function AddMonthParticipantsModal({
                 >
                   {t('people:addMonthParticipants.title')}
                 </h3>
-                <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full border border-indigo-100 dark:border-indigo-800">
+                <span className="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-950/60 px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 border-indigo-100 dark:border-indigo-800">
                   {eligiblePersons.length === 1
                     ? t('people:addMonthParticipants.available', { count: eligiblePersons.length })
                     : t('people:addMonthParticipants.availablePlural', { count: eligiblePersons.length })}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('people:addMonthParticipants.scheduleOf', { month: monthFormatted })}
               </p>
             </div>
@@ -120,7 +115,7 @@ export function AddMonthParticipantsModal({
             onClick={onClose}
             title={t('common:close')}
             aria-label={t('common:close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -130,7 +125,7 @@ export function AddMonthParticipantsModal({
         <div className="modal-body p-6 flex-1 overflow-y-auto space-y-4">
           {eligiblePersons.length === 0 ? (
             <div className="text-center py-12 px-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto mb-3">
                 <Users className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -161,19 +156,19 @@ export function AddMonthParticipantsModal({
               {/* Toolbar: Search input + Select all toggle */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
                 <div className="relative flex-1 max-w-sm">
-                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+                  <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                   <input
                     type="text"
                     value={modalSearch}
                     onChange={(e) => setModalSearch(e.target.value)}
                     placeholder={t('people:addMonthParticipants.filterPlaceholder')}
-                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-400"
+                    className="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-1 focus:ring-indigo-500 text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                   />
                   {modalSearch && (
                     <button
                       type="button"
                       onClick={() => setModalSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500 dark:text-slate-400 hover:text-slate-600"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -221,7 +216,7 @@ export function AddMonthParticipantsModal({
                         <div className="flex items-center gap-3 min-w-0">
                           <span
                             className="w-9 h-9 rounded-xl flex items-center justify-center text-white font-bold text-xs shadow-2xs shrink-0"
-                            style={{ backgroundColor: person.color }}
+                            style={{ backgroundColor: getReadableBackground(person.color) }}
                           >
                             {person.name.charAt(0).toUpperCase()}
                           </span>
@@ -234,7 +229,7 @@ export function AddMonthParticipantsModal({
                                 className="w-2 h-2 rounded-full shrink-0"
                                 style={{ backgroundColor: person.color }}
                               />
-                              <span className="text-[10px] font-mono text-slate-400 dark:text-slate-500">
+                              <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
                                 {person.color.toUpperCase()}
                               </span>
                             </div>
@@ -260,8 +255,8 @@ export function AddMonthParticipantsModal({
         </div>
 
         {/* Footer */}
-        <div className="modal-footer px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="modal-footer px-6 py-4 bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
+          <div className="flex items-center justify-between gap-3">
             <span
               className="text-xs font-medium text-slate-500 dark:text-slate-400"
               dangerouslySetInnerHTML={{
@@ -286,7 +281,7 @@ export function AddMonthParticipantsModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}

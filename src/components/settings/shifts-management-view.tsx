@@ -16,7 +16,9 @@ import { useTranslation } from 'react-i18next'
 
 import { TAILWIND_PALETTE } from '../../constants/tailwind-colors'
 import { useListOrder } from '../../hooks/use-list-order'
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import { sortByListOrder } from '../../utils/list-order'
 import { SortableList } from '../common/sortable-list'
 
@@ -36,6 +38,9 @@ export function ShiftsManagementView() {
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [editingShift, setEditingShift] = useState<ShiftDefinition | null>(null)
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null)
+
+  const formDialogRef = useModalDialog(isModalOpen, () => setIsModalOpen(false))
+  const deleteDialogRef = useModalDialog(deleteConfirmId !== null, () => setDeleteConfirmId(null))
 
   // Form state
   const [name, setName] = useState('')
@@ -145,14 +150,14 @@ export function ShiftsManagementView() {
 
       {/* Search and Stats */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div className="relative w-full sm:w-80">
-          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="relative w-full sm:w-96">
+          <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             placeholder={t('settings:shifts.searchPlaceholder')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-2xs transition"
+            className="w-full pl-10 pr-4 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl text-xs md:text-sm text-slate-800 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-2xs transition"
           />
         </div>
 
@@ -204,7 +209,7 @@ export function ShiftsManagementView() {
                     <div className="flex items-center gap-1.5">
                       {dragHandle}
                       <span
-                        style={{ backgroundColor: shift.color }}
+                        style={{ backgroundColor: getReadableBackground(shift.color) }}
                         className="px-2.5 py-1 rounded-lg text-white font-extrabold text-xs shadow-2xs"
                       >
                         {shift.code}
@@ -241,7 +246,7 @@ export function ShiftsManagementView() {
                     type="button"
                     onClick={() => handleOpenEditModal(shift)}
                     title={t('settings:shifts.edit')}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
@@ -250,7 +255,7 @@ export function ShiftsManagementView() {
                     type="button"
                     onClick={() => duplicateShiftDefinition(shift.id)}
                     title={t('settings:shifts.duplicate')}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-violet-600 dark:hover:text-violet-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
                   >
                     <Copy className="w-3.5 h-3.5" />
                   </button>
@@ -259,7 +264,7 @@ export function ShiftsManagementView() {
                     type="button"
                     onClick={() => setDeleteConfirmId(shift.id)}
                     title={t('settings:shifts.delete')}
-                    className="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
+                    className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
@@ -272,15 +277,24 @@ export function ShiftsManagementView() {
 
       {/* Delete Confirmation Modal */}
       {deleteConfirmId && (
-        <div className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn">
+        <div
+          ref={deleteDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="delete-shift-title"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn"
+        >
           <div className="modal-panel bg-white dark:bg-slate-900 rounded-2xl md:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-md overflow-hidden flex flex-col transition-colors">
             <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-rose-50/60 dark:bg-rose-950/30">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0 shadow-2xs">
+                <div className="w-10 h-10 rounded-xl bg-rose-100 dark:bg-rose-900/60 border border-rose-200 dark:border-rose-800 flex items-center justify-center text-rose-700 dark:text-rose-400 shrink-0 shadow-2xs">
                   <AlertTriangle className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3
+                    id="delete-shift-title"
+                    className="text-base font-bold text-slate-900 dark:text-white"
+                  >
                     {t('settings:shifts.delete')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -294,7 +308,7 @@ export function ShiftsManagementView() {
                 onClick={() => setDeleteConfirmId(null)}
                 title={t('common:actions.close')}
                 aria-label={t('common:actions.close')}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -323,7 +337,13 @@ export function ShiftsManagementView() {
 
       {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn">
+        <div
+          ref={formDialogRef}
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="shift-form-title"
+          className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-xs animate-fadeIn"
+        >
           <div className="modal-panel bg-white dark:bg-slate-900 rounded-2xl md:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 w-full max-w-lg transition-colors">
             <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60">
               <div className="flex items-center gap-3">
@@ -331,7 +351,10 @@ export function ShiftsManagementView() {
                   <Clock className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3
+                    id="shift-form-title"
+                    className="text-base font-bold text-slate-900 dark:text-white"
+                  >
                     {editingShift ? t('settings:shifts.editShift') : t('settings:shifts.newShift')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -345,7 +368,7 @@ export function ShiftsManagementView() {
                 onClick={() => setIsModalOpen(false)}
                 title={t('common:actions.close')}
                 aria-label={t('common:actions.close')}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -380,7 +403,7 @@ export function ShiftsManagementView() {
                       value={code}
                       onChange={(e) => setCode(e.target.value.toUpperCase())}
                       placeholder={t('settings:shifts.codePlaceholder')}
-                      className="w-full px-3 py-2 text-xs font-mono font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white uppercase"
+                      className="placeholder:normal-case w-full px-3 py-2 text-xs font-mono font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white uppercase"
                     />
                   </div>
                 </div>
@@ -396,7 +419,7 @@ export function ShiftsManagementView() {
                       required
                       value={startTime}
                       onChange={(e) => setStartTime(e.target.value)}
-                      className="w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"
+                      className="scheme-light dark:scheme-dark w-full px-3 py-2 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 text-slate-900 dark:text-white"
                     />
                   </div>
 
@@ -438,7 +461,7 @@ export function ShiftsManagementView() {
                         <span className="text-[11px] font-mono font-medium text-slate-700 dark:text-slate-300">
                           {color.toUpperCase()}
                         </span>
-                        <Pipette className="w-3 h-3 text-slate-400" />
+                        <Pipette className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                         <input
                           type="color"
                           value={color}
@@ -506,7 +529,10 @@ export function ShiftsManagementView() {
                 {/* Enabled By Default Toggle */}
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 flex items-center justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                    <p
+                      id="shift-enabled-by-default-label"
+                      className="text-xs font-bold text-slate-800 dark:text-slate-200"
+                    >
                       {t('settings:shifts.enabledByDefault')}
                     </p>
                     <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -517,8 +543,9 @@ export function ShiftsManagementView() {
                     type="button"
                     role="switch"
                     aria-checked={enabledByDefault}
+                    aria-labelledby="shift-enabled-by-default-label"
                     onClick={() => setEnabledByDefault(!enabledByDefault)}
-                    className={`w-10 h-6 rounded-full transition-colors relative shrink-0 focus:outline-hidden ${
+                    className={`w-10 h-6 rounded-full transition-colors relative shrink-0 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900 ${
                       enabledByDefault ? 'bg-indigo-600' : 'bg-slate-300 dark:bg-slate-700'
                     }`}
                   >

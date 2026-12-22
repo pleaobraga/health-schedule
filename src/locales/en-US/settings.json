@@ -46,11 +46,12 @@
   "storageSection": {
     "title": "Local Storage Summary",
     "staff": "Staff Members",
-    "activeStaff": "{{count}} active",
+    "activeStaff_one": "{{count}} active",
+    "activeStaff_other": "{{count}} active",
     "assignedDays": "Days with Shifts",
     "assignedDaysDesc": "Days with saved allocations",
-    "events": "Month Events",
-    "eventsDesc": "Announcements and duties registered",
+    "events": "Registered Events",
+    "eventsDesc": "Across all months",
     "shifts": "Work Shifts",
     "shiftsDesc": "Registered shift types",
     "addresses": "Addresses",
@@ -98,7 +99,7 @@
     "name": "Shift Name",
     "namePlaceholder": "E.g.: Day Shift 12h, On-Call...",
     "code": "Code / Acronym",
-    "codePlaceholder": "E.g.: D12, P24, N12...",
+    "codePlaceholder": "E.g.: D12, N12",
     "startTime": "Start Time",
     "durationHours": "Duration (Hours)",
     "color": "Identification Color",
@@ -140,20 +141,20 @@
     },
     "severity": "Violation Severity",
     "severities": {
-      "ERROR": "Severity: Blocking Error",
+      "ERROR": "Severity: Critical Error",
       "WARNING": "Severity: Informative Warning"
     },
     "severityDescriptions": {
-      "ERROR": "Generates a critical error on the schedule preventing approval or saving.",
-      "WARNING": "Generates an informative warning on the schedule without blocking saving."
+      "ERROR": "Highlights the day in red as a critical error. The schedule can still be saved.",
+      "WARNING": "Highlights the day in yellow as a point of attention. The schedule can still be saved."
     },
     "severitySelect": {
-      "ERROR": "Blocking Error",
+      "ERROR": "Critical Error",
       "WARNING": "Warning / Notice"
     },
     "banner": {
       "title": "How validation criteria and severity work",
-      "description": "The rules below define the automated criteria auditing calendar shift assignments. The 'Severity' tag defines how a breach is handled when limits are exceeded: Blocking Error (prevents publication) or Informative Warning (attention alert). It does not indicate a defect in the rule definition."
+      "description": "The rules below define the automated criteria auditing calendar shift assignments. The 'Severity' tag defines how a breach is handled when limits are exceeded: Critical Error (in red) or Informative Warning (in yellow). Neither prevents saving the schedule. It does not indicate a defect in the rule definition."
     },
     "logicExplanation": {
       "title": "Trigger Criteria (When it generates an error):",

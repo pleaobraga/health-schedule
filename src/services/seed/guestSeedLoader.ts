@@ -300,6 +300,8 @@ export function transformSeedData(
 
   return {
     ...rawDemo,
+    // The demo never changes the theme the user already chose
+    theme: undefined,
     exportedAt: new Date().toISOString(),
     monthParticipants,
     monthActiveShifts,
@@ -315,7 +317,6 @@ export function transformSeedData(
     addresses: rawDemo.addresses || [],
     shiftDefinitions: rawDemo.shiftDefinitions || [],
     shiftRules: rawDemo.shiftRules || [],
-    theme: rawDemo.theme || 'dark',
   }
 }
 

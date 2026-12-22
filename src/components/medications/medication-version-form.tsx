@@ -12,6 +12,7 @@ import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
 import {
   createMedicationId,
@@ -296,10 +297,19 @@ export function MedicationVersionForm({
       ),
     )
 
+  const dialogRef = useModalDialog(true, () => {
+    if (showSuggestions && profSuggestions.length > 0) {
+      setShowSuggestions(false)
+    } else {
+      onClose()
+    }
+  })
+
   if (typeof document === 'undefined') return null
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="medication-form-title"
@@ -335,7 +345,7 @@ export function MedicationVersionForm({
             onClick={onClose}
             title={t('common:actions.close')}
             aria-label={t('common:actions.close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -396,7 +406,7 @@ export function MedicationVersionForm({
                   {t('medications:form.professional')}
                 </label>
                 <div className="relative">
-                  <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <UserIcon className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="medication-form-professional-input"
                     data-testid="medication-form-professional-input"
@@ -419,7 +429,7 @@ export function MedicationVersionForm({
                     data-testid="medication-prof-suggestions-list"
                     className="absolute left-0 right-0 top-full mt-1 z-20 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl shadow-lg p-1.5 space-y-1 max-h-40 overflow-y-auto"
                   >
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-400 px-2 py-0.5 block">
+                    <span className="text-[10px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400 px-2 py-0.5 block">
                       {t('medications:form.professionalSuggestions')}
                     </span>
                     {profSuggestions.map((sug, sIdx) => (
@@ -492,7 +502,7 @@ export function MedicationVersionForm({
                   data-testid={`medication-note-row-${idx}`}
                   className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/80 dark:border-slate-700/80 flex gap-3 items-start"
                 >
-                  <FileText className="w-4 h-4 text-slate-400 shrink-0 mt-1 mobile:hidden" />
+                  <FileText className="w-4 h-4 text-slate-500 dark:text-slate-400 shrink-0 mt-1 mobile:hidden" />
                   <div className="flex-1 min-w-0 space-y-2.5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
@@ -596,7 +606,7 @@ export function MedicationVersionForm({
               </div>
 
               {medications.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">
+                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
                   {t('medications:errors.MEDICATION_REQUIRED')}
                 </p>
               ) : (
@@ -779,7 +789,7 @@ export function MedicationVersionForm({
               </div>
 
               {timeRows.length === 0 ? (
-                <p className="text-xs text-slate-400 italic">
+                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
                   {t('medications:errors.TIME_REQUIRED')}
                 </p>
               ) : (
@@ -807,7 +817,7 @@ export function MedicationVersionForm({
                           aria-label={t('medications:form.removeTime', {
                             time: row.time,
                           })}
-                          className="p-1 text-slate-400 hover:text-rose-500 rounded-md transition"
+                          className="p-1 text-slate-500 dark:text-slate-400 hover:text-rose-500 rounded-md transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -851,7 +861,7 @@ export function MedicationVersionForm({
                           >
                             <span>{med.name || '—'}</span>
                             {med.dosage && (
-                              <span className="block text-[10px] text-slate-500 font-normal">
+                              <span className="block text-[10px] text-slate-500 dark:text-slate-400 font-normal">
                                 {med.dosage}
                               </span>
                             )}
@@ -861,7 +871,7 @@ export function MedicationVersionForm({
                     </thead>
                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {timeRows.map((row) => (
-                        <tr key={row.id} className="hover:bg-slate-50/50">
+                        <tr key={row.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/40">
                           <td className="sticky left-0 z-10 p-2.5 font-bold text-slate-900 dark:text-white bg-white dark:bg-slate-900 shadow-[inset_-1px_0_0_var(--color-slate-200)] dark:shadow-[inset_-1px_0_0_var(--color-slate-800)]">
                             {row.time || '—'}
                           </td>

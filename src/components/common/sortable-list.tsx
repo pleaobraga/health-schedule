@@ -66,7 +66,7 @@ function SortableItem<T extends { id: string }>({
       title={handleLabel}
       aria-label={handleLabel}
       data-testid={`drag-handle-${item.id}`}
-      className="-ml-1 p-0.5 rounded-md text-slate-300 dark:text-slate-600 hover:text-slate-500 dark:hover:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-grab active:cursor-grabbing touch-none shrink-0 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 print:hidden"
+      className="-ml-1 p-0.5 rounded-md text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700/60 cursor-grab active:cursor-grabbing touch-none shrink-0 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-indigo-500 print:hidden"
     >
       <GripVertical className="w-3.5 h-3.5" />
     </button>

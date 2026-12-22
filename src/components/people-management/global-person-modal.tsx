@@ -4,6 +4,8 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { TAILWIND_PALETTE } from '../../constants/tailwind-colors'
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
 
 import type { Person } from '../../types'
 
@@ -36,16 +38,7 @@ export function GlobalPersonModal({
     setError(null)
   }, [personToEdit, isOpen])
 
-  // Close on ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -62,6 +55,7 @@ export function GlobalPersonModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="global-person-modal-title"
@@ -73,7 +67,7 @@ export function GlobalPersonModal({
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center text-white shadow-xs font-bold text-base"
-              style={{ backgroundColor: selectedColor }}
+              style={{ backgroundColor: getReadableBackground(selectedColor) }}
             >
               {name.trim() ? name.trim().charAt(0).toUpperCase() : <User className="w-5 h-5" />}
             </div>
@@ -95,7 +89,7 @@ export function GlobalPersonModal({
             onClick={onClose}
             title={t('common:close')}
             aria-label={t('common:close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -123,14 +117,14 @@ export function GlobalPersonModal({
                 id="person-name-input"
                 type="text"
                 aria-invalid={Boolean(error)}
-                autoFocus
+                data-autofocus
                 value={name}
                 onChange={(e) => {
                   setName(e.target.value)
                   if (error) setError(null)
                 }}
                 placeholder={t('people:globalModal.namePlaceholder')}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-850 text-slate-900 dark:text-white placeholder:text-slate-400 transition"
+                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-indigo-500 focus:bg-white dark:focus:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 transition"
               />
             </div>
 
@@ -156,7 +150,7 @@ export function GlobalPersonModal({
                     <span className="text-[11px] font-mono font-medium text-slate-700 dark:text-slate-300">
                       {selectedColor.toUpperCase()}
                     </span>
-                    <Pipette className="w-3 h-3 text-slate-400" />
+                    <Pipette className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                     <input
                       type="color"
                       value={selectedColor}

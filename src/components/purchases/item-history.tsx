@@ -40,9 +40,9 @@ export function ItemHistory({ itemId, onClose }: ItemHistoryProps) {
       className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-xs text-slate-900 dark:text-slate-100"
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
-        <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-3 min-w-0 mobile:basis-full">
+          <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0">
             <History className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -55,7 +55,7 @@ export function ItemHistory({ itemId, onClose }: ItemHistoryProps) {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2 shrink-0 mobile:w-full mobile:justify-between">
           {/* Segmented Mode Control */}
           <div className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200/80 dark:border-slate-700/80">
             <button
@@ -90,7 +90,7 @@ export function ItemHistory({ itemId, onClose }: ItemHistoryProps) {
               onClick={onClose}
               title={t('purchases:history.close')}
               aria-label={t('purchases:history.close')}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -157,7 +157,7 @@ export function ItemHistory({ itemId, onClose }: ItemHistoryProps) {
           data-testid="item-history-empty"
           className="py-8 text-center space-y-2 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-dashed border-slate-200 dark:border-slate-700"
         >
-          <Package className="w-8 h-8 text-slate-400 mx-auto" />
+          <Package className="w-8 h-8 text-slate-500 dark:text-slate-400 mx-auto" />
           <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
             {t('purchases:history.noPurchases')}
           </p>
@@ -171,7 +171,7 @@ export function ItemHistory({ itemId, onClose }: ItemHistoryProps) {
               className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 text-xs"
             >
               <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100">
-                <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <Calendar className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                 <span>{formatDisplayDate(entry.date, i18n.language)}</span>
               </div>
 

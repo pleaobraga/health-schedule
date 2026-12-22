@@ -12,10 +12,11 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
 import { formatDisplayDate } from '../../utils/date-utils'
 import {
@@ -31,7 +32,12 @@ import {
   searchExpenseItems,
   validateExpenseInput,
 } from '../../utils/expense-item-utils'
-import { formatBRL, parseNumericRate } from '../../utils/shift-rate-utils'
+import {
+  formatAmountInput,
+  formatBRL,
+  formatQuantity,
+  parseNumericRate,
+} from '../../utils/shift-rate-utils'
 import { DatePicker } from '../ui/date-picker'
 import { Select } from '../ui/select'
 
@@ -94,7 +100,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
     () => expense?.description ?? '',
   )
   const [amount, setAmount] = useState<string>(() =>
-    expense ? String(expense.amount) : '',
+    expense ? formatAmountInput(expense.amount, i18n.language) : '',
   )
   const [category, setCategory] = useState<DailyExpenseCategory | ''>(
     () => expense?.category ?? '',
@@ -109,8 +115,9 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
           lineId: line.id,
           itemId: line.itemId,
           name: line.itemName,
-          quantity: String(line.quantity ?? 1),
-          amount: line.amount !== undefined ? String(line.amount) : '',
+          quantity: formatQuantity(line.quantity ?? 1, i18n.language),
+          amount:
+            line.amount !== undefined ? formatAmountInput(line.amount, i18n.language) : '',
         }))
       : [],
   )
@@ -129,15 +136,13 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose()
-      }
+  const dialogRef = useModalDialog(true, () => {
+    if (openSuggestionRowId) {
+      setOpenSuggestionRowId(null)
+    } else {
+      onClose()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  })
 
   const dateMonth = useMemo(() => {
     if (/^\d{4}-\d{2}/.test(date)) {
@@ -264,9 +269,11 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
           existingDraft?.itemId ??
           matchedCatalogItem?.id,
         name: cleanName,
-        quantity: String(mergedLine.quantity ?? 1),
+        quantity: formatQuantity(mergedLine.quantity ?? 1, i18n.language),
         amount:
-          mergedLine.amount !== undefined ? String(mergedLine.amount) : '',
+          mergedLine.amount !== undefined
+            ? formatAmountInput(mergedLine.amount, i18n.language)
+            : '',
       }
     })
 
@@ -282,7 +289,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
           Math.round(
             linesWithAmount.reduce((acc, curr) => acc + curr.amount, 0) * 100,
           ) / 100
-        setAmount(String(sum))
+        setAmount(formatAmountInput(sum, i18n.language))
       }
     }
   }
@@ -401,6 +408,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="purchase-form-title"
@@ -411,7 +419,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
         {/* Header */}
         <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-xl bg-emerald-600 flex items-center justify-center text-white shadow-xs shrink-0">
+            <div className="w-10 h-10 rounded-xl bg-emerald-700 flex items-center justify-center text-white shadow-xs shrink-0">
               <ShoppingBag className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -434,7 +442,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
             onClick={onClose}
             title={t('common:actions.close')}
             aria-label={t('common:actions.close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
@@ -504,7 +512,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
                   {t('purchases:form.amount')}
                 </label>
                 <div className="relative">
-                  <DollarSign className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <DollarSign className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                   <input
                     id="purchase-amount-input"
                     data-testid="purchase-amount-input"
@@ -606,7 +614,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
-                    <Package className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                    <Package className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                     <span>{t('purchases:form.itemsSectionTitle')}</span>
                   </h4>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -630,7 +638,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
                     title={t('purchases:import.buttonTooltip')}
                     className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition cursor-pointer"
                   >
-                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                     <span>{t('purchases:import.button')}</span>
                   </button>
 
@@ -975,7 +983,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
                   data-testid="purchase-form-delete"
                   onClick={handleDelete}
                   disabled={isSubmitting}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 transition cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/50 border border-rose-200 dark:border-rose-800 transition cursor-pointer disabled:opacity-50"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>{t('purchases:form.deletePurchase')}</span>
@@ -996,7 +1004,7 @@ export function PurchaseForm({ expense, onClose }: PurchaseFormProps) {
                 type="submit"
                 data-testid="purchase-submit"
                 disabled={isSubmitting}
-                className="px-5 py-2 text-xs font-bold rounded-xl text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 transition shadow-xs cursor-pointer disabled:opacity-50"
+                className="px-5 py-2 text-xs font-bold rounded-xl text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 transition shadow-xs cursor-pointer disabled:opacity-50"
               >
                 {expense
                   ? t('purchases:form.savePurchase')

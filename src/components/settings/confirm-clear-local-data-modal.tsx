@@ -1,7 +1,8 @@
 import { AlertTriangle, Trash2, X } from 'lucide-react'
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 
 export interface ConfirmClearLocalDataModalProps {
   isOpen: boolean
@@ -18,20 +19,13 @@ export function ConfirmClearLocalDataModal({
 }: ConfirmClearLocalDataModalProps) {
   const { t } = useTranslation(['settings', 'common'])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isClearing) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose, isClearing])
+  const dialogRef = useModalDialog(isOpen, onClose, { isLocked: isClearing })
 
   if (!isOpen) return null
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="clear-local-data-title"
@@ -43,13 +37,13 @@ export function ConfirmClearLocalDataModal({
           onClick={onClose}
           disabled={isClearing}
           aria-label={t('settings:clearLocalDataModal.closeAria')}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
+          className="absolute top-4 right-4 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>
 
         <div className="modal-body flex items-start gap-4 p-6 pr-12">
-          <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-200/80 dark:border-rose-800/80">
+          <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-200/80 dark:border-rose-800/80">
             <AlertTriangle className="w-6 h-6 stroke-[2.2]" />
           </div>
 

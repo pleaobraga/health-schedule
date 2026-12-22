@@ -1,7 +1,9 @@
 import { AlertTriangle, Trash2, X } from 'lucide-react'
-import { useEffect, useId } from 'react'
+import { useId } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 
 export interface ConfirmDialogProps {
   isOpen: boolean
@@ -21,14 +23,14 @@ const VARIANT_STYLES = {
   danger: {
     icon: Trash2,
     iconBox:
-      'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/80',
+      'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-800/80',
     confirmButton: 'bg-rose-600 hover:bg-rose-700 text-white',
   },
   warning: {
     icon: AlertTriangle,
     iconBox:
-      'bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border-amber-200/80 dark:border-amber-800/80',
-    confirmButton: 'bg-amber-600 hover:bg-amber-700 text-white',
+      'bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 border-amber-200/80 dark:border-amber-800/80',
+    confirmButton: 'bg-amber-700 hover:bg-amber-800 text-white',
   },
 }
 
@@ -51,16 +53,7 @@ export function ConfirmDialog({
   const titleId = useId()
   const descriptionId = useId()
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen && !isBusy) {
-        e.stopPropagation()
-        onCancel()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown, true)
-    return () => window.removeEventListener('keydown', handleKeyDown, true)
-  }, [isOpen, isBusy, onCancel])
+  const dialogRef = useModalDialog(isOpen, onCancel, { isLocked: isBusy })
 
   if (!isOpen) return null
 
@@ -68,6 +61,7 @@ export function ConfirmDialog({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="alertdialog"
       aria-modal="true"
       aria-labelledby={titleId}
@@ -80,7 +74,7 @@ export function ConfirmDialog({
           onClick={onCancel}
           disabled={isBusy}
           aria-label={t('common:actions.close')}
-          className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
+          className="absolute top-4 right-4 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors disabled:opacity-50"
         >
           <X className="w-5 h-5" />
         </button>
@@ -109,7 +103,7 @@ export function ConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isBusy}
-            autoFocus
+            data-autofocus
             className="w-full sm:w-auto px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm transition-colors text-slate-700 dark:text-slate-300 disabled:opacity-50"
           >
             {cancelLabel ?? t('common:actions.cancel')}

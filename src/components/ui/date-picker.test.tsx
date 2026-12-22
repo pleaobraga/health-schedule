@@ -36,6 +36,14 @@ describe('DatePicker', () => {
     expect(screen.queryByTestId('d-popover')).not.toBeInTheDocument()
   })
 
+  it('writes the weekdays with their accents', () => {
+    render(<DatePicker value="2026-03-13" onChange={vi.fn()} data-testid="d" />)
+
+    fireEvent.click(screen.getByTestId('d-trigger'))
+
+    expect(screen.getByTestId('d-popover')).toHaveTextContent('domsegterquaquisexsáb')
+  })
+
   it('navigates months with translated controls', () => {
     render(<DatePicker value="2026-03-13" onChange={vi.fn()} data-testid="d" />)
 

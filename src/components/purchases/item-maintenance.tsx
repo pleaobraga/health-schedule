@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
 import { ConfirmDialog } from '../common/confirm-dialog'
 import { Select } from '../ui/select'
@@ -32,15 +33,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
     setErrorCode(null)
   }, [item])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !isConfirmMergeOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isConfirmMergeOpen, onClose])
+  const dialogRef = useModalDialog(true, onClose)
 
   const mergeTargets = useMemo(
     () =>
@@ -103,6 +96,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
   return createPortal(
     <>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="item-maintenance-title"
@@ -113,7 +107,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
           {/* Header */}
           <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 shrink-0">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0">
                 <Package className="w-5 h-5" />
               </div>
               <div className="min-w-0">
@@ -134,7 +128,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
               onClick={onClose}
               title={t('common:actions.close')}
               aria-label={t('common:actions.close')}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+              className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -205,7 +199,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
               noValidate
             >
               <div className="flex items-center gap-2">
-                <GitMerge className="w-4 h-4 text-amber-600 dark:text-amber-400" />
+                <GitMerge className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white">
                   {t('purchases:maintenance.mergeTitle')}
                 </h4>
@@ -245,7 +239,7 @@ export function ItemMaintenance({ item, onClose }: ItemMaintenanceProps) {
                     type="submit"
                     data-testid="item-maintenance-merge-submit"
                     disabled={isSubmitting}
-                    className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-amber-600 hover:bg-amber-700 active:bg-amber-800 transition cursor-pointer shrink-0 disabled:opacity-50"
+                    className="px-4 py-2 text-xs font-bold rounded-xl text-white bg-amber-700 hover:bg-amber-800 active:bg-amber-900 transition cursor-pointer shrink-0 disabled:opacity-50"
                   >
                     {t('purchases:maintenance.mergeButton')}
                   </button>

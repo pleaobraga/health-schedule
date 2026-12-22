@@ -64,7 +64,7 @@ export class ErrorBoundary extends Component<
           aria-live="assertive"
           className="min-h-[320px] w-full flex flex-col items-center justify-center p-6 text-center bg-slate-50 dark:bg-slate-900/60 rounded-3xl border border-slate-200 dark:border-slate-800 my-4"
         >
-          <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mb-4">
+          <div className="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 flex items-center justify-center mb-4">
             <AlertTriangle className="w-7 h-7" />
           </div>
 
@@ -77,7 +77,7 @@ export class ErrorBoundary extends Component<
           </p>
 
           {this.state.error && (
-            <pre className="text-xs bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-rose-600 dark:text-rose-400 max-w-lg overflow-x-auto mb-6 text-left w-full font-mono">
+            <pre className="text-xs bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 text-rose-700 dark:text-rose-400 max-w-lg overflow-x-auto mb-6 text-left w-full font-mono">
               {this.state.error.message}
             </pre>
           )}

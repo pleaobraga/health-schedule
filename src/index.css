@@ -13,10 +13,11 @@
 
 /* shadcn/ui tokens, mapped to the app's slate and emerald palette */
 :root {
+  color-scheme: light;
   --background: #ffffff;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #059669;
+  --primary: #047857;
   --primary-foreground: #ffffff;
   --accent: #f1f5f9;
   --accent-foreground: #0f172a;
@@ -26,10 +27,11 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: #0f172a;
   --popover: #0f172a;
   --popover-foreground: #f1f5f9;
-  --primary: #059669;
+  --primary: #047857;
   --primary-foreground: #ffffff;
   --accent: #1e293b;
   --accent-foreground: #f1f5f9;
@@ -81,8 +83,17 @@
 
 @layer base {
   body {
-    @apply antialiased text-slate-800 dark:text-slate-100 bg-slate-100/70 dark:bg-slate-950;
+    @apply antialiased text-slate-900 dark:text-slate-100 bg-slate-50 dark:bg-slate-950;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Readable (4.5:1) in fields that set no placeholder color of their own */
+  ::placeholder {
+    color: var(--color-slate-500);
+  }
+
+  .dark ::placeholder {
+    color: var(--color-slate-400);
   }
 }
 
@@ -129,6 +140,11 @@
     flex-direction: column;
     flex: 1 1 auto;
     min-height: 0;
+  }
+
+  /* The dialog takes the focus when it opens; the visible ring belongs to its controls */
+  .modal-overlay:focus {
+    outline: none;
   }
 
   .modal-body {
@@ -220,6 +236,7 @@
   /* Reset and guarantee light styling during print even when dark theme is active */
   html.dark,
   html.dark body {
+    color-scheme: light !important;
     background: #ffffff !important;
     background-color: #ffffff !important;
     color: #0f172a !important;

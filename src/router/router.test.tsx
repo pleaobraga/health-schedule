@@ -1,4 +1,4 @@
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import { TestAppRouter } from './index'
@@ -28,6 +28,9 @@ describe('Application router (HashRouter & route mapping)', () => {
     render(<TestAppRouter initialEntries={['/calendario']} />)
 
     expect(screen.getByTestId('calendar-view')).toBeInTheDocument()
+    expect(
+      within(screen.getByTestId('hover-sidebar')).getByRole('link', { current: 'page' }),
+    ).toHaveAccessibleName('Calendário de Escalas')
   })
 
   it('renders the people management screen on "/pessoas"', async () => {

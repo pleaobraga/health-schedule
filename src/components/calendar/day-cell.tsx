@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 
 import { CandidatePicker } from './candidate-picker'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatDisplayDate } from '../../utils/date-utils'
 import { formatBRL } from '../../utils/shift-rate-utils'
 import { AddDayShiftModal } from '../modals/add-day-shift-modal'
@@ -109,7 +110,7 @@ export function DayCell({
       data-testid={`day-cell-${dateStr}`}
       className={`min-h-[110px] md:min-h-[125px] border-b border-r border-slate-200 dark:border-slate-800 p-2 mobile:p-0 flex flex-col justify-between transition-all relative ${
         !isCurrentMonth
-          ? 'bg-slate-50/70 dark:bg-slate-950/40 text-slate-400 dark:text-slate-600'
+          ? 'bg-slate-50/70 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400'
           : isTargetOfScheduledHighlight
           ? 'bg-emerald-50/60 dark:bg-emerald-950/30 ring-2 ring-inset ring-emerald-500/60 dark:ring-emerald-400/50'
           : isTargetOfHighlight
@@ -121,7 +122,7 @@ export function DayCell({
     >
       {/* Top Header of the Cell */}
       <div
-        className={`flex items-center justify-between mb-1 mobile:justify-center mobile:pt-1 mobile:pb-0.5 ${
+        className={`@container flex flex-wrap items-center gap-1 mb-1 mobile:justify-center mobile:pt-1 mobile:pb-0.5 ${
           hasEvents
             ? 'mobile:bg-red-50 mobile:dark:bg-red-950/60'
             : hasExpenses
@@ -129,7 +130,8 @@ export function DayCell({
             : ''
         }`}
       >
-        <div className="flex items-center gap-1.5">
+        {/* `contents`: badges and actions wrap as one row, so none leaves the cell when it is narrow */}
+        <div className="contents">
           {/* Day number: RED if has 1 or more events. On small screens (<= 640px) it opens the events modal */}
           <button
             type="button"
@@ -154,20 +156,20 @@ export function DayCell({
             }
             className={`pointer-events-none mobile:pointer-events-auto mobile:cursor-pointer text-sm font-semibold inline-flex items-center justify-center transition-colors ${
               hasEvents
-                ? 'text-red-600 font-extrabold dark:text-red-400 bg-red-50 dark:bg-red-950/60 w-6 h-6 rounded-full mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none'
+                ? 'text-red-700 font-extrabold dark:text-red-400 bg-red-50 dark:bg-red-950/60 w-6 h-6 rounded-full mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none'
                 : hasExpenses
                 ? `mobile:text-emerald-700 mobile:font-extrabold mobile:dark:text-emerald-400 mobile:bg-transparent mobile:dark:bg-transparent mobile:w-auto mobile:h-auto mobile:rounded-none ${
                     isToday
                       ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1'
                       : isCurrentMonth
                       ? 'text-slate-800 dark:text-slate-200'
-                      : 'text-slate-400 dark:text-slate-600'
+                      : 'text-slate-500 dark:text-slate-400'
                   }`
                 : isToday
                 ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1'
                 : isCurrentMonth
                 ? 'text-slate-800 dark:text-slate-200'
-                : 'text-slate-400 dark:text-slate-600'
+                : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             {dayNumber}
@@ -180,7 +182,7 @@ export function DayCell({
               title={t('calendar:dayCell.markedAvailability', { name: highlightedPerson.name })}
             >
               <Sparkles className="w-2.5 h-2.5" />
-              {t('calendar:dayCell.disp')}
+              <span className="@max-[5.5rem]:hidden">{t('calendar:dayCell.disp')}</span>
             </span>
           )}
 
@@ -192,7 +194,9 @@ export function DayCell({
               title={t('calendar:dayCell.scheduledPersonTooltip', { name: highlightedScheduledPerson.name })}
             >
               <CalendarCheck className="w-2.5 h-2.5" />
-              {t('calendar:dayCell.scheduledBadge')}
+              <span className="@max-[5.5rem]:hidden">
+                {t('calendar:dayCell.scheduledBadge')}
+              </span>
             </span>
           )}
 
@@ -201,7 +205,7 @@ export function DayCell({
             <button
               type="button"
               onClick={() => setIsViolationsModalOpen(true)}
-              className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-full border transition hover:scale-105 active:scale-95 cursor-pointer ${
+              className={`inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 mobile:p-0.5 rounded-full border transition hover:scale-105 active:scale-95 cursor-pointer ${
                 violations.some((v) => v.severity === 'error')
                   ? 'bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border-rose-300 dark:border-rose-800 hover:bg-rose-200 dark:hover:bg-rose-900/80'
                   : 'bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800 hover:bg-amber-200 dark:hover:bg-amber-900/80'
@@ -210,13 +214,13 @@ export function DayCell({
               aria-label={t('calendar:validation.auditButtonTooltip')}
             >
               <AlertCircle className="w-2.5 h-2.5 shrink-0" />
-              <span>{violations.length}</span>
+              <span className="mobile:hidden">{violations.length}</span>
             </button>
           )}
         </div>
 
         {/* Right header actions: Expenses icon + Event Button */}
-        <div className="flex items-center gap-0.5">
+        <div className="mobile:hidden ml-auto flex items-center gap-0.5">
           {hasExpenses && (
             <button
               type="button"
@@ -237,7 +241,7 @@ export function DayCell({
                 count: (dailyExpenses || []).length,
                 total: formatBRL(dayExpensesTotal),
               })}
-              className="mobile:hidden p-1 rounded-md text-xs transition flex items-center text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"
+              className="mobile:hidden p-1 rounded-md text-xs transition flex items-center text-emerald-700 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer"
             >
               <DollarSign className="w-3.5 h-3.5" />
             </button>
@@ -250,8 +254,8 @@ export function DayCell({
             title={eventsButtonLabel}
             className={`mobile:hidden p-1 rounded-md text-xs transition flex items-center gap-0.5 ${
               hasEvents
-                ? 'text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 font-semibold'
-                : 'text-slate-400 dark:text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 font-semibold'
+                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
             }`}
           >
             <CalendarIcon className="w-3.5 h-3.5" />
@@ -265,7 +269,7 @@ export function DayCell({
       </div>
 
       {/* Body of the Cell */}
-      <div className="flex-1 flex flex-col justify-center">
+      <div className="@container flex-1 flex flex-col justify-center">
         {/* READ-ONLY MODE */}
         {!isEditMode && (
           <div className="space-y-1">
@@ -284,16 +288,16 @@ export function DayCell({
                     return (
                       <div
                         key={shift.id}
-                        style={{ backgroundColor: person.color }}
+                        style={{ backgroundColor: getReadableBackground(person.color) }}
                         className="text-white text-xs font-semibold px-1.5 mobile:px-1 py-1 rounded-lg mobile:rounded-sm shadow-2xs flex items-center justify-between gap-1 truncate w-full"
                         title={`${shift.name}: ${person.name}`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
                             data-testid={`shift-badge-${dateStr}-${shift.code}`}
-                            className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                            className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                             style={{
-                              backgroundColor: shift.color || 'rgba(0,0,0,0.3)',
+                              backgroundColor: getReadableBackground(shift.color || 'rgba(0,0,0,0.3)'),
                               color: '#FFFFFF',
                             }}
                           >
@@ -308,18 +312,18 @@ export function DayCell({
                   return (
                     <div
                       key={shift.id}
-                      className="flex items-center gap-1.5 px-1.5 py-0.5 rounded-sm border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 dark:text-slate-500"
+                      className="flex items-center @max-[6rem]:justify-center gap-1.5 px-1.5 mobile:px-1 py-0.5 min-w-0 rounded-sm border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
                     >
                       <span
-                        className="text-[9px] font-bold uppercase px-1 py-0.2 rounded-sm shrink-0 opacity-70"
+                        className="@max-[6rem]:hidden text-[9px] font-bold uppercase px-1 py-0.2 rounded-sm shrink-0"
                         style={{
-                          backgroundColor: shift.color || '#94A3B8',
+                          backgroundColor: getReadableBackground(shift.color || '#94A3B8'),
                           color: '#FFFFFF',
                         }}
                       >
                         {shift.code}
                       </span>
-                      <span className="text-[10px] italic">{t('calendar:dayCell.vacant')}</span>
+                      <span className="text-[10px] italic truncate">{t('calendar:dayCell.vacant')}</span>
                     </div>
                   )
                 })}
@@ -338,7 +342,7 @@ export function DayCell({
                     return (
                       <div
                         key={pId}
-                        style={{ backgroundColor: p.color }}
+                        style={{ backgroundColor: getReadableBackground(p.color) }}
                         className="text-white text-xs font-semibold px-1.5 mobile:px-1 py-1 rounded-lg mobile:rounded-sm shadow-2xs flex items-center justify-between gap-1 truncate w-full"
                         title={pShift ? `${pShift.name}: ${p.name}` : p.name}
                       >
@@ -346,9 +350,9 @@ export function DayCell({
                           {pShift && (
                             <span
                               data-testid={`shift-badge-${dateStr}-${pShift.code}`}
-                              className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                              className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                               style={{
-                                backgroundColor: pShift.color || 'rgba(0,0,0,0.3)',
+                                backgroundColor: getReadableBackground(pShift.color || 'rgba(0,0,0,0.3)'),
                                 color: '#FFFFFF',
                               }}
                             >
@@ -364,7 +368,7 @@ export function DayCell({
             ) : assignedPersonIds.length === 0 ? (
               activeShifts && activeShifts.length > 0 ? (
                 <div className="text-center py-1">
-                  <span className="text-[11px] text-slate-300 dark:text-slate-600 italic">
+                  <span className="text-[11px] text-slate-500 dark:text-slate-400 italic">
                     {t('calendar:dayCell.vacant')}
                   </span>
                 </div>
@@ -378,7 +382,7 @@ export function DayCell({
                 return (
                   <div
                     key={personId}
-                    style={{ backgroundColor: person.color }}
+                    style={{ backgroundColor: getReadableBackground(person.color) }}
                     className="text-white text-xs font-semibold px-1.5 mobile:px-1 py-1 rounded-lg mobile:rounded-sm shadow-2xs flex items-center justify-between gap-1 truncate w-full"
                     title={pShift ? `${pShift.name}: ${person.name}` : person.name}
                   >
@@ -386,9 +390,9 @@ export function DayCell({
                       {pShift && (
                         <span
                           data-testid={`shift-badge-${dateStr}-${pShift.code}`}
-                          className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                          className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                           style={{
-                            backgroundColor: pShift.color || 'rgba(0,0,0,0.3)',
+                            backgroundColor: getReadableBackground(pShift.color || 'rgba(0,0,0,0.3)'),
                             color: '#FFFFFF',
                           }}
                         >
@@ -408,7 +412,7 @@ export function DayCell({
                 activeShifts.length <= 1 ||
                 !dayShiftMap ||
                 Object.keys(dayShiftMap).length <= 1) && (
-                <span className="text-[10px] text-rose-600 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 rounded-sm border border-rose-200 dark:border-rose-800 block text-center">
+                <span className="text-[10px] text-rose-700 dark:text-rose-400 font-bold bg-rose-50 dark:bg-rose-950/50 px-1.5 py-0.5 rounded-sm border border-rose-200 dark:border-rose-800 block text-center">
                   {t('calendar:dayCell.conflict', { count: assignedPersonIds.length })}
                 </span>
               )}
@@ -430,16 +434,16 @@ export function DayCell({
                     return (
                       <div
                         key={shift.id}
-                        style={{ backgroundColor: person.color }}
+                        style={{ backgroundColor: getReadableBackground(person.color) }}
                         className="group flex items-center justify-between gap-1 text-white text-[11px] font-semibold pl-1.5 mobile:pl-1 pr-1 mobile:pr-0.5 py-0.5 rounded-md mobile:rounded-sm shadow-2xs transition-all w-full max-w-full"
                         title={`${shift.name}: ${person.name}`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0">
                           <span
                             data-testid={`shift-badge-${dateStr}-${shift.code}`}
-                            className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                            className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                             style={{
-                              backgroundColor: shift.color || 'rgba(0,0,0,0.3)',
+                              backgroundColor: getReadableBackground(shift.color || 'rgba(0,0,0,0.3)'),
                               color: '#FFFFFF',
                             }}
                           >
@@ -476,7 +480,7 @@ export function DayCell({
                     return (
                       <div
                         key={pId}
-                        style={{ backgroundColor: p.color }}
+                        style={{ backgroundColor: getReadableBackground(p.color) }}
                         className="group flex items-center justify-between gap-1 text-white text-[11px] font-semibold pl-1.5 mobile:pl-1 pr-1 mobile:pr-0.5 py-0.5 rounded-md mobile:rounded-sm shadow-2xs transition-all w-full max-w-full"
                         title={pShift ? `${pShift.name}: ${p.name}` : p.name}
                       >
@@ -484,9 +488,9 @@ export function DayCell({
                           {pShift && (
                             <span
                               data-testid={`shift-badge-${dateStr}-${pShift.code}`}
-                              className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                              className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                               style={{
-                                backgroundColor: pShift.color || 'rgba(0,0,0,0.3)',
+                                backgroundColor: getReadableBackground(pShift.color || 'rgba(0,0,0,0.3)'),
                                 color: '#FFFFFF',
                               }}
                             >
@@ -512,12 +516,12 @@ export function DayCell({
                   <button
                     type="button"
                     onClick={() => setIsAddShiftModalOpen(true)}
-                    className="flex items-center gap-1 text-[11px] font-medium p-1 sm:px-2 sm:py-0.5 rounded-md border transition bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 cursor-pointer"
+                    className="flex items-center gap-1 text-[11px] font-medium p-1 @min-[6rem]:px-2 @min-[6rem]:py-0.5 rounded-md border transition bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 cursor-pointer"
                     title={t('calendar:dayCell.addPersonTooltip')}
                     aria-label={t('calendar:dayCell.addPerson')}
                   >
-                    <Plus className="w-3.5 h-3.5 sm:w-3 sm:h-3 text-slate-600 dark:text-slate-400" />
-                    <span className="hidden sm:inline">{t('calendar:dayCell.addPerson')}</span>
+                    <Plus className="w-3.5 h-3.5 @min-[6rem]:w-3 @min-[6rem]:h-3 text-slate-600 dark:text-slate-400" />
+                    <span className="hidden @min-[6rem]:inline">{t('calendar:dayCell.addPerson')}</span>
                   </button>
                 </div>
               </>
@@ -533,7 +537,7 @@ export function DayCell({
                     return (
                       <div
                         key={personId}
-                        style={{ backgroundColor: person.color }}
+                        style={{ backgroundColor: getReadableBackground(person.color) }}
                         className="group flex items-center justify-between gap-1 text-white text-[11px] font-semibold pl-1.5 mobile:pl-1 pr-1 mobile:pr-0.5 py-0.5 rounded-md mobile:rounded-sm shadow-2xs transition-all w-full max-w-full"
                         title={pShift ? `${pShift.name}: ${person.name}` : person.name}
                       >
@@ -541,9 +545,9 @@ export function DayCell({
                           {pShift && (
                             <span
                               data-testid={`shift-badge-${dateStr}-${pShift.code}`}
-                              className="mobile:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
+                              className="@max-[6rem]:hidden text-[9px] font-black uppercase px-1 py-0.2 rounded-sm shrink-0 shadow-xs"
                               style={{
-                                backgroundColor: pShift.color || 'rgba(0,0,0,0.3)',
+                                backgroundColor: getReadableBackground(pShift.color || 'rgba(0,0,0,0.3)'),
                                 color: '#FFFFFF',
                               }}
                             >

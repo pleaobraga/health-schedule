@@ -558,15 +558,15 @@ describe('PurchaseForm', () => {
         )
       })
       expect(screen.getByTestId('purchase-line-qty-0')).toHaveValue('2')
-      expect(screen.getByTestId('purchase-line-amount-0')).toHaveValue('120')
+      expect(screen.getByTestId('purchase-line-amount-0')).toHaveValue('120,00')
       expect(screen.getByTestId('purchase-line-name-1')).toHaveValue(
         'Algodão Hidrófilo',
       )
       expect(screen.getByTestId('purchase-line-qty-1')).toHaveValue('1')
-      expect(screen.getByTestId('purchase-line-amount-1')).toHaveValue('15')
+      expect(screen.getByTestId('purchase-line-amount-1')).toHaveValue('15,00')
 
       // Total was empty, so it receives the sum (120 + 15 = 135)
-      expect(screen.getByTestId('purchase-amount-input')).toHaveValue('135')
+      expect(screen.getByTestId('purchase-amount-input')).toHaveValue('135,00')
 
       // Existing item shows last purchase date (01/10/2026) and elapsed days (14)
       const lastPurchaseBadge = screen.getByTestId('line-last-purchase-0')
@@ -671,7 +671,7 @@ describe('PurchaseForm', () => {
       await waitFor(() => {
         expect(screen.getByTestId('purchase-line-qty-0')).toHaveValue('2')
       })
-      expect(screen.getByTestId('purchase-line-amount-0')).toHaveValue('20')
+      expect(screen.getByTestId('purchase-line-amount-0')).toHaveValue('20,00')
       expect(screen.getByTestId('purchase-line-qty-1')).toHaveValue('4')
     })
 

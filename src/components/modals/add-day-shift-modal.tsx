@@ -3,6 +3,9 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
+
 import type { Person, ShiftDefinition } from '../../types'
 
 export interface AddDayShiftModalProps {
@@ -51,15 +54,7 @@ export function AddDayShiftModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, dateStr])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen || typeof document === 'undefined') return null
 
@@ -84,6 +79,7 @@ export function AddDayShiftModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-day-shift-modal-title"
@@ -103,7 +99,7 @@ export function AddDayShiftModal({
               >
                 {t('calendar:addShiftModal.title')}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {formattedDate}
               </p>
             </div>
@@ -114,7 +110,7 @@ export function AddDayShiftModal({
             onClick={onClose}
             title={t('common:close')}
             aria-label={t('common:close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -153,12 +149,12 @@ export function AddDayShiftModal({
                     <div className="flex items-center justify-between gap-1.5">
                       <span
                         className="px-2 py-0.5 rounded-sm text-[11px] font-black text-white uppercase shadow-2xs"
-                        style={{ backgroundColor: shift.color || '#3B82F6' }}
+                        style={{ backgroundColor: getReadableBackground(shift.color || '#3B82F6') }}
                       >
                         {shift.code}
                       </span>
                       <span className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
-                        <Clock className="w-3 h-3 text-slate-400" />
+                        <Clock className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                         <span>{shift.startTime}</span>
                         <span>({t('calendar:addShiftModal.durationHours', { hours: shift.durationHours })})</span>
                       </span>
@@ -182,7 +178,7 @@ export function AddDayShiftModal({
                             </span>
                           </span>
                         ) : (
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold flex items-center gap-1">
+                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold flex items-center gap-1">
                             <Check className="w-3 h-3 stroke-3" />
                             <span>{t('calendar:addShiftModal.vacant')}</span>
                           </span>
@@ -258,8 +254,8 @@ export function AddDayShiftModal({
             {/* Unavailable candidates */}
             {unavailableCandidates.length > 0 && (
               <div className="pt-2 space-y-1.5 border-t border-slate-100 dark:border-slate-800">
-                <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider flex items-center gap-1">
-                  <AlertCircle className="w-3 h-3 text-slate-400" />
+                <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                  <AlertCircle className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                   {t('calendar:addShiftModal.unavailableCandidates', {
                     count: unavailableCandidates.length,
                   })}

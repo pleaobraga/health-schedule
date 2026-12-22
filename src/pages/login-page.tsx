@@ -20,6 +20,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 
 import { LanguageSelector } from '../components/common/language-selector'
 import { useAuth } from '../context/auth-context'
+import { useModalDialog } from '../hooks/use-modal-dialog'
 import { detectInitialLanguage, LANGUAGE_STORAGE_KEY } from '../i18n'
 import { isFirebaseConfigured } from '../services/firebase'
 import { useScheduleStore } from '../store/use-schedule-store'
@@ -71,6 +72,9 @@ export function LoginPage() {
   const [guestName, setGuestName] = useState('')
   const [guestError, setGuestError] = useState<string | null>(null)
   const [isGuestSubmitting, setIsGuestSubmitting] = useState(false)
+  const guestDialogRef = useModalDialog(isGuestModalOpen, () => setIsGuestModalOpen(false), {
+    isLocked: isGuestSubmitting,
+  })
 
   // Language detection and initialization on Login page mount
   useEffect(() => {
@@ -238,7 +242,7 @@ export function LoginPage() {
                 data-testid="login-error-banner"
                 className="flex items-start gap-3 p-3.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs animate-in fade-in duration-150"
               >
-                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-400" />
                 <span className="font-medium leading-relaxed">{errorMessage}</span>
               </div>
             )}
@@ -257,7 +261,7 @@ export function LoginPage() {
                   {t('auth:email')} *
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                     <Mail className="w-4 h-4" />
                   </div>
                   <input
@@ -269,7 +273,7 @@ export function LoginPage() {
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder={t('auth:emailPlaceholder')}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition disabled:opacity-60"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -283,7 +287,7 @@ export function LoginPage() {
                   {t('auth:password')} *
                 </label>
                 <div className="relative">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -295,7 +299,7 @@ export function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder={t('auth:passwordPlaceholder')}
                     disabled={isSubmitting}
-                    className="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition disabled:opacity-60"
+                    className="w-full pl-10 pr-11 py-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 dark:focus:ring-indigo-400 transition disabled:opacity-60"
                   />
                   <button
                     type="button"
@@ -304,7 +308,7 @@ export function LoginPage() {
                     }
                     onClick={() => setShowPassword(!showPassword)}
                     tabIndex={-1}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 dark:text-slate-500 dark:hover:text-slate-300 transition"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-600 dark:text-slate-400 dark:hover:text-slate-300 transition"
                   >
                     {showPassword ? (
                       <EyeOff className="w-4 h-4" />
@@ -341,7 +345,7 @@ export function LoginPage() {
               aria-hidden="true"
             >
               <div className="flex-1 border-t border-slate-200 dark:border-slate-800" />
-              <span className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0 select-none">
+              <span className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 shrink-0 select-none">
                 {t('auth:or')}
               </span>
               <div className="flex-1 border-t border-slate-200 dark:border-slate-800" />
@@ -367,6 +371,7 @@ export function LoginPage() {
       {/* Guest Access Modal */}
       {isGuestModalOpen && (
         <div
+          ref={guestDialogRef}
           role="dialog"
           aria-modal="true"
           aria-labelledby="guest-modal-title"
@@ -396,7 +401,7 @@ export function LoginPage() {
                 type="button"
                 onClick={() => setIsGuestModalOpen(false)}
                 aria-label={t('common:actions.close')}
-                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+                className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -411,7 +416,7 @@ export function LoginPage() {
                   data-testid="guest-error-banner"
                   className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-rose-800 dark:text-rose-200 text-xs"
                 >
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-700 dark:text-rose-400" />
                   <span>{guestError}</span>
                 </div>
               )}
@@ -474,7 +479,7 @@ export function LoginPage() {
                               name: profile.name,
                             })}
                             title={t('auth:deleteGuestTitle')}
-                            className="p-1.5 rounded-xl text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
+                            className="p-1.5 rounded-xl text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -498,7 +503,7 @@ export function LoginPage() {
                 {t('auth:guestNameLabel')} *
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500 dark:text-slate-400">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <input
@@ -513,7 +518,7 @@ export function LoginPage() {
                   }}
                   placeholder={t('auth:guestNamePlaceholder')}
                   disabled={isGuestSubmitting}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-60"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50 text-slate-900 dark:text-white text-sm placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 transition disabled:opacity-60"
                 />
               </div>
 

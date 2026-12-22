@@ -3,6 +3,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 
 import { DayEventsModal } from './day-events-modal'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 
 describe('DayEventsModal', () => {
   beforeEach(() => {
@@ -387,7 +388,7 @@ describe('DayEventsModal', () => {
     const badge = screen.getByTestId('event-caregiver-badge')
     expect(badge).toBeInTheDocument()
     expect(badge).toHaveTextContent('Joana Santos')
-    expect(badge).toHaveStyle({ backgroundColor: '#10B981' })
+    expect(badge).toHaveStyle({ backgroundColor: getReadableBackground('#10B981') })
   })
 
   it('copies the address of an event from the list', async () => {
@@ -558,7 +559,7 @@ describe('DayEventsModal', () => {
       expect(screen.getByText('Material de Limpeza')).toBeInTheDocument()
       expect(screen.getByText('Dra. Camila')).toBeInTheDocument()
       expect(screen.getByTestId('expense-reimbursement-badge')).toHaveStyle({
-        backgroundColor: '#3b82f6',
+        backgroundColor: getReadableBackground('#3b82f6'),
       })
       expect(
         screen.getByRole('button', { name: /Editar gasto Compra de Medicamento/i }),
@@ -775,7 +776,7 @@ describe('DayEventsModal', () => {
       const descInput = screen.getByDisplayValue('Gasto Original')
       fireEvent.change(descInput, { target: { value: 'Gasto Atualizado' } })
 
-      const amountInput = screen.getByDisplayValue('50')
+      const amountInput = screen.getByDisplayValue('50,00')
       fireEvent.change(amountInput, { target: { value: '75' } })
 
       // Save
@@ -924,7 +925,7 @@ describe('DayEventsModal', () => {
         screen.getByRole('button', { name: /Editar gasto Supermercado/i }),
       )
 
-      const amountInput = screen.getByDisplayValue('50')
+      const amountInput = screen.getByDisplayValue('50,00')
       fireEvent.change(amountInput, { target: { value: '60' } })
 
       await act(async () => {

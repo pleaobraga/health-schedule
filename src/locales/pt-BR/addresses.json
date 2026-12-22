@@ -12,7 +12,7 @@
   "street": "Logradouro *",
   "streetPlaceholder": "Ex: Av. Paulista",
   "number": "Número *",
-  "numberPlaceholder": "Ex: 1000 ou S/N",
+  "numberPlaceholder": "1000 ou S/N",
   "complement": "Complemento",
   "complementPlaceholder": "Ex: Sala 42, Bloco B",
   "complementAbbr": "Compl.:",

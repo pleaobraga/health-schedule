@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FullScreenCalendarModal } from './fullscreen-calendar-modal'
 import { useScheduleStore } from '../../store/use-schedule-store'
+import { getReadableBackground } from '../../utils/color-utils'
 
 describe('FullScreenCalendarModal', () => {
   beforeEach(() => {
@@ -251,7 +252,7 @@ describe('FullScreenCalendarModal', () => {
     // Responsible caregiver badge with color
     const responsibleBadge = within(printSection).getByText('Beatriz Lima')
     expect(responsibleBadge).toHaveClass('print-person-chip')
-    expect(responsibleBadge).toHaveStyle({ backgroundColor: '#10B981' })
+    expect(responsibleBadge).toHaveStyle({ backgroundColor: getReadableBackground('#10B981') })
   })
 
   it('shows the shift code even when a single person is assigned to the day', () => {
@@ -394,7 +395,7 @@ describe('FullScreenCalendarModal', () => {
 
     render(<FullScreenCalendarModal />)
 
-    expect(screen.getByTestId('shift-badge-2026-10-15-D12')).toHaveClass('mobile:hidden')
+    expect(screen.getByTestId('shift-badge-2026-10-15-D12')).toHaveClass('@max-[6rem]:hidden')
     expect(screen.getByTitle('Dia do Professor')).toHaveClass('mobile:hidden')
     expect(screen.getAllByText('Dr. Roberto Alves')[0].closest('[title]')).toHaveClass('w-full', 'mobile:px-1')
 

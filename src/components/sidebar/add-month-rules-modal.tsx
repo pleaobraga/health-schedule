@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { formatMonthYear } from '../../utils/date-utils'
 
 import type { ShiftRule } from '../../types'
@@ -46,15 +47,7 @@ export function AddMonthRulesModal({
     }
   }, [isOpen])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen, onClose)
 
   if (!isOpen) return null
 
@@ -126,6 +119,7 @@ export function AddMonthRulesModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="add-month-rules-title"
@@ -135,7 +129,7 @@ export function AddMonthRulesModal({
         {/* Header */}
         <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-800 flex items-center justify-center text-emerald-700 dark:text-emerald-400 shrink-0 shadow-2xs">
               <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -146,13 +140,13 @@ export function AddMonthRulesModal({
                 >
                   {t('people:addMonthRules.title')}
                 </h3>
-                <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border border-emerald-100 dark:border-emerald-800">
+                <span className="text-[11px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-full border whitespace-nowrap shrink-0 border-emerald-100 dark:border-emerald-800">
                   {eligibleRules.length === 1
                     ? t('people:addMonthRules.available', { count: eligibleRules.length })
                     : t('people:addMonthRules.availablePlural', { count: eligibleRules.length })}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {t('people:addMonthRules.scheduleOf', { month: monthFormatted })}
               </p>
             </div>
@@ -163,7 +157,7 @@ export function AddMonthRulesModal({
             onClick={onClose}
             title={t('common:actions.close', { defaultValue: 'Fechar' })}
             aria-label={t('common:actions.close', { defaultValue: 'Fechar' })}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -173,7 +167,7 @@ export function AddMonthRulesModal({
         <div className="modal-body p-6 flex-1 overflow-y-auto space-y-4">
           {eligibleRules.length === 0 ? (
             <div className="text-center py-12 px-6 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-100 dark:border-slate-800">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-400 dark:text-slate-500 mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-700/60 flex items-center justify-center text-slate-500 dark:text-slate-400 mx-auto mb-3">
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -193,7 +187,7 @@ export function AddMonthRulesModal({
                     onClose()
                     onGoToGlobalManagement()
                   }}
-                  className="mt-4 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-xl shadow-xs transition"
+                  className="mt-4 px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl shadow-xs transition"
                 >
                   {t('people:addMonthRules.goToManagement')}
                 </button>
@@ -204,19 +198,19 @@ export function AddMonthRulesModal({
               {/* Filter and Bulk Selection */}
               <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between pb-1">
                 <div className="relative flex-1">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
                   <input
                     type="text"
                     value={modalSearch}
                     onChange={(e) => setModalSearch(e.target.value)}
                     placeholder={t('people:addMonthRules.filterPlaceholder')}
-                    className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100 placeholder:text-slate-400"
+                    className="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-hidden focus:ring-2 focus:ring-emerald-500 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400"
                   />
                   {modalSearch && (
                     <button
                       type="button"
                       onClick={() => setModalSearch('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400 hover:text-slate-600 p-1"
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>
@@ -230,12 +224,12 @@ export function AddMonthRulesModal({
                 >
                   {selectedIds.length === eligibleRules.length ? (
                     <>
-                      <CheckSquare className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                      <CheckSquare className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
                       <span>{t('people:addMonthRules.unselectAll')}</span>
                     </>
                   ) : (
                     <>
-                      <Square className="w-4 h-4 text-slate-400" />
+                      <Square className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                       <span>
                         {t('people:addMonthRules.selectAll', { count: eligibleRules.length })}
                       </span>
@@ -246,7 +240,7 @@ export function AddMonthRulesModal({
 
               {/* Grid of Rules */}
               {filteredEligible.length === 0 ? (
-                <div className="text-center py-8 text-xs text-slate-500">
+                <div className="text-center py-8 text-xs text-slate-500 dark:text-slate-400">
                   {t('people:addMonthRules.noMatch', { query: modalSearch })}
                 </div>
               ) : (
@@ -289,7 +283,7 @@ export function AddMonthRulesModal({
                             </p>
                           )}
                           {rule.description && (
-                            <p className="text-[10px] text-slate-400 dark:text-slate-400 line-clamp-1 mt-0.5">
+                            <p className="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">
                               {rule.description}
                             </p>
                           )}
@@ -298,7 +292,7 @@ export function AddMonthRulesModal({
                         <div
                           className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 border transition ${
                             isSelected
-                              ? 'bg-emerald-600 border-emerald-600 text-white'
+                              ? 'bg-emerald-700 border-emerald-700 text-white'
                               : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-transparent'
                           }`}
                         >
@@ -314,7 +308,7 @@ export function AddMonthRulesModal({
         </div>
 
         {/* Footer */}
-        <div className="modal-footer px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 flex items-center justify-between gap-3 shrink-0">
+        <div className="modal-footer px-6 py-3.5 border-t border-slate-100 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {eligibleRules.length > 0 && (
               <span
@@ -328,7 +322,7 @@ export function AddMonthRulesModal({
             )}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}
@@ -341,7 +335,7 @@ export function AddMonthRulesModal({
               type="button"
               onClick={handleConfirm}
               disabled={selectedIds.length === 0}
-              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-xs transition"
+              className="flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 disabled:opacity-40 disabled:cursor-not-allowed rounded-xl shadow-xs transition"
             >
               <Check className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>

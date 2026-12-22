@@ -13,6 +13,8 @@ import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 
 import { AvailabilityMiniCalendar } from './availability-mini-calendar'
+import { useModalDialog } from '../../hooks/use-modal-dialog'
+import { getReadableBackground } from '../../utils/color-utils'
 import { formatMonthYear, getMonthDaysArray } from '../../utils/date-utils'
 import { parseNumericRate } from '../../utils/shift-rate-utils'
 import { Select } from '../ui/select'
@@ -97,15 +99,7 @@ export function MonthAvailabilityModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, person?.id])
 
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isOpen) {
-        onClose()
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isOpen, onClose])
+  const dialogRef = useModalDialog(isOpen && person !== null, onClose)
 
   const currentSelectedShift = activeShifts.find((s) => s.id === selectedShiftId)
 
@@ -288,6 +282,7 @@ export function MonthAvailabilityModal({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="month-avail-modal-title"
@@ -299,7 +294,7 @@ export function MonthAvailabilityModal({
           <div className="flex items-center gap-3">
             <div
               className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-xs shrink-0"
-              style={{ backgroundColor: person.color }}
+              style={{ backgroundColor: getReadableBackground(person.color) }}
             >
               {person.name.charAt(0).toUpperCase()}
             </div>
@@ -310,7 +305,7 @@ export function MonthAvailabilityModal({
               >
                 {t('people:monthAvailability.title')}
               </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">
+              <p className="text-xs text-slate-500 dark:text-slate-400">
                 {person.name} • {formatMonthYear(currentMonth, i18n.language)}
               </p>
             </div>
@@ -321,7 +316,7 @@ export function MonthAvailabilityModal({
             onClick={onClose}
             title={t('common:close')}
             aria-label={t('common:close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -334,7 +329,7 @@ export function MonthAvailabilityModal({
             data-testid="availability-calendar-removal-warning"
             className="flex items-center gap-2.5 px-6 py-3 bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200/80 dark:border-amber-900/60 text-xs font-medium text-amber-900 dark:text-amber-200 shrink-0 animate-fadeIn"
           >
-            <AlertCircle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <AlertCircle className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
             <span>{t('people:monthAvailability.calendarRemovalWarning')}</span>
           </div>
         )}
@@ -384,7 +379,7 @@ export function MonthAvailabilityModal({
                       {count > 0 && (
                         <span
                           className="text-[10px] px-1.5 py-0.2 rounded-full font-extrabold text-white"
-                          style={{ backgroundColor: shift.color || '#6366F1' }}
+                          style={{ backgroundColor: getReadableBackground(shift.color || '#6366F1') }}
                         >
                           {count}
                         </span>
@@ -399,13 +394,13 @@ export function MonthAvailabilityModal({
                   <span className="flex items-center gap-1.5">
                     <span
                       className="px-1.5 py-0.2 rounded-sm text-[10px] font-black text-white uppercase"
-                      style={{ backgroundColor: currentSelectedShift.color || '#3B82F6' }}
+                      style={{ backgroundColor: getReadableBackground(currentSelectedShift.color || '#3B82F6') }}
                     >
                       {currentSelectedShift.code}
                     </span>
                     <span>{currentSelectedShift.name}</span>
                   </span>
-                  <span className="flex items-center gap-1 text-slate-400">
+                  <span className="flex items-center gap-1 text-slate-500 dark:text-slate-400">
                     <Clock className="w-3 h-3" />
                     <span>
                       {t('people:monthAvailability.shiftDuration', {
@@ -432,7 +427,7 @@ export function MonthAvailabilityModal({
           <div className="p-4 bg-slate-50 dark:bg-slate-800/50 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-3.5">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+                <div className="w-7 h-7 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 flex items-center justify-center text-emerald-700 dark:text-emerald-400">
                   <Coins className="w-4 h-4" />
                 </div>
                 <div>
@@ -450,7 +445,7 @@ export function MonthAvailabilityModal({
             <div className="space-y-2.5 pt-1 border-t border-slate-200/70 dark:border-slate-700/70">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 dark:text-slate-400">
                     {t('people:monthAvailability.currencySymbol')}
                   </span>
                   <input
@@ -461,7 +456,7 @@ export function MonthAvailabilityModal({
                     onChange={(e) => setRateInput(e.target.value)}
                     placeholder={t('people:monthAvailability.ratePlaceholder')}
                     aria-label={t('people:monthAvailability.rateValueLabel')}
-                    className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-semibold"
+                    className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500 font-semibold"
                   />
                 </div>
 
@@ -483,7 +478,7 @@ export function MonthAvailabilityModal({
                   type="button"
                   onClick={handleApplyRate}
                   disabled={!rateInput.trim()}
-                  className="flex items-center justify-center gap-1 px-3.5 py-1.5 text-xs font-bold rounded-xl text-white bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 transition cursor-pointer shrink-0"
+                  className="flex items-center justify-center gap-1 px-3.5 py-1.5 text-xs font-bold rounded-xl text-white bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 transition cursor-pointer shrink-0"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>{t('people:monthAvailability.applyRateBtn')}</span>
@@ -509,8 +504,8 @@ export function MonthAvailabilityModal({
                           onClick={() => handleToggleCustomDay(d)}
                           className={`px-2 py-0.5 rounded text-[11px] font-semibold transition cursor-pointer ${
                             isChecked
-                              ? 'bg-emerald-600 text-white shadow-2xs'
-                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200'
+                              ? 'bg-emerald-700 text-white shadow-2xs'
+                              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                           }`}
                         >
                           {t('people:monthAvailability.dayItem', { day: d })}
@@ -529,7 +524,7 @@ export function MonthAvailabilityModal({
               </span>
 
               {rateGroups.length === 0 ? (
-                <p className="text-xs text-slate-400 dark:text-slate-500 italic">
+                <p className="text-xs text-slate-500 dark:text-slate-400 italic">
                   {t('people:monthAvailability.noRatesDefined')}
                 </p>
               ) : (
@@ -540,10 +535,10 @@ export function MonthAvailabilityModal({
                       className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs shadow-2xs"
                     >
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-extrabold text-emerald-600 dark:text-emerald-400 shrink-0">
+                        <span className="font-extrabold text-emerald-700 dark:text-emerald-400 shrink-0">
                           {formatBRL(group.rate)}
                         </span>
-                        <span className="text-slate-400 dark:text-slate-600">•</span>
+                        <span className="text-slate-500 dark:text-slate-400">•</span>
                         <span className="text-slate-600 dark:text-slate-300 truncate text-[11px]">
                           {t('people:monthAvailability.rateGroupDays', {
                             count: group.days.length,
@@ -561,7 +556,7 @@ export function MonthAvailabilityModal({
                           onClick={() => handleRemoveRateGroup(group.rate)}
                           title={t('people:monthAvailability.removeRateTooltip')}
                           aria-label={t('people:monthAvailability.removeRateTooltip')}
-                          className="p-1 rounded-md text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                          className="p-1 rounded-md text-slate-500 dark:text-slate-400 hover:text-rose-700 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -574,7 +569,7 @@ export function MonthAvailabilityModal({
               {/* Warning for days with no rate assigned */}
               {currentShiftDays.length > 0 && daysWithoutRate.length > 0 && (
                 <div className="flex items-center gap-1.5 px-2.5 py-1.5 bg-amber-50/80 dark:bg-amber-950/40 rounded-xl border border-amber-200 dark:border-amber-900/50 text-[11px] text-amber-800 dark:text-amber-200">
-                  <AlertCircle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <AlertCircle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                   <span>
                     {t('people:monthAvailability.unassignedRatesWarning', {
                       count: daysWithoutRate.length,

@@ -14,6 +14,7 @@ import {
 import { useState, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { formatDisplayDate } from '../../utils/date-utils'
 
 import type { ValidationError, Person, ShiftRule } from '../../types'
@@ -89,6 +90,8 @@ export function ScheduleAuditModal({
     return groups
   }, [filteredViolations])
 
+  const dialogRef = useModalDialog(isOpen, onClose)
+
   if (!isOpen) return null
 
   const getRuleDetails = (ruleId: string) => {
@@ -163,8 +166,10 @@ export function ScheduleAuditModal({
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="schedule-audit-modal-title"
       data-testid="schedule-audit-modal"
       className="modal-overlay fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/60 backdrop-blur-xs animate-fadeIn"
       onClick={onClose}
@@ -180,7 +185,10 @@ export function ScheduleAuditModal({
               <ShieldAlert className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+              <h2
+                id="schedule-audit-modal-title"
+                className="text-base sm:text-lg font-bold text-slate-900 dark:text-white"
+              >
                 {t('calendar:validation.auditModal.title')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -192,7 +200,9 @@ export function ScheduleAuditModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            title={t('common:actions.close')}
+            aria-label={t('common:actions.close')}
+            className="p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
@@ -210,7 +220,7 @@ export function ScheduleAuditModal({
           </div>
 
           <div className="relative flex-1 sm:max-w-xs">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-500 dark:text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
@@ -229,7 +239,7 @@ export function ScheduleAuditModal({
             className={`pb-2.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 ${
               activeTab === 'rules'
                 ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <Layers className="w-3.5 h-3.5" />
@@ -242,7 +252,7 @@ export function ScheduleAuditModal({
             className={`pb-2.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 ${
               activeTab === 'people'
                 ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <User className="w-3.5 h-3.5" />
@@ -255,7 +265,7 @@ export function ScheduleAuditModal({
             className={`pb-2.5 text-xs font-bold transition flex items-center gap-1.5 border-b-2 ${
               activeTab === 'all'
                 ? 'border-indigo-600 text-indigo-600 dark:text-indigo-400'
-                : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
+                : 'border-transparent text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
             }`}
           >
             <span>{t('calendar:validation.auditModal.tabAll', { count: filteredViolations.length })}</span>
@@ -266,7 +276,7 @@ export function ScheduleAuditModal({
         <div className="modal-body flex-1 overflow-y-auto p-5 space-y-4 custom-scrollbar">
           {filteredViolations.length === 0 ? (
             <div className="p-8 rounded-2xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-center flex flex-col items-center justify-center space-y-2">
-              <CheckCircle2 className="w-10 h-10 text-emerald-600 dark:text-emerald-400" />
+              <CheckCircle2 className="w-10 h-10 text-emerald-700 dark:text-emerald-400" />
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {t('calendar:validation.auditModal.noViolationsTitle')}
               </h3>
@@ -315,12 +325,12 @@ export function ScheduleAuditModal({
                         >
                           {ruleDetails.isActive ? (
                             <>
-                              <ToggleRight className="w-4 h-4 text-emerald-600" />
+                              <ToggleRight className="w-4 h-4 text-emerald-700" />
                               <span>{t('calendar:validation.auditModal.disableRuleForMonth')}</span>
                             </>
                           ) : (
                             <>
-                              <ToggleLeft className="w-4 h-4 text-slate-400" />
+                              <ToggleLeft className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                               <span>{t('calendar:validation.auditModal.ruleDisabled')}</span>
                             </>
                           )}
@@ -356,8 +366,8 @@ export function ScheduleAuditModal({
                             </div>
 
                             <div className="flex items-center gap-2 self-end sm:self-auto shrink-0">
-                              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 font-semibold">
-                                <CalendarIcon className="w-3 h-3 text-slate-400" />
+                              <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-semibold">
+                                <CalendarIcon className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                                 {formatDisplayDate(v.date)}
                               </span>
                             </div>
@@ -388,7 +398,7 @@ export function ScheduleAuditModal({
                             className="w-3.5 h-3.5 rounded-full shrink-0"
                           />
                         ) : (
-                          <User className="w-4 h-4 text-slate-400" />
+                          <User className="w-4 h-4 text-slate-500 dark:text-slate-400" />
                         )}
                         <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                           {person ? person.name : t('calendar:validation.rules.empty_day')}
@@ -418,8 +428,8 @@ export function ScheduleAuditModal({
                                 {v.message}
                               </span>
                             </div>
-                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 font-semibold shrink-0">
-                              <CalendarIcon className="w-3 h-3 text-slate-400" />
+                            <span className="inline-flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400 font-semibold shrink-0">
+                              <CalendarIcon className="w-3 h-3 text-slate-500 dark:text-slate-400" />
                               {formatDisplayDate(v.date)}
                             </span>
                           </div>
@@ -448,9 +458,9 @@ export function ScheduleAuditModal({
                   >
                     <div className="mt-0.5 shrink-0">
                       {isErr ? (
-                        <AlertCircle className="w-4 h-4 text-rose-600" />
+                        <AlertCircle className="w-4 h-4 text-rose-700" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-amber-600" />
+                        <AlertTriangle className="w-4 h-4 text-amber-700" />
                       )}
                     </div>
 
@@ -476,7 +486,7 @@ export function ScheduleAuditModal({
 
         {/* Modal Footer */}
         <div className="modal-footer p-4 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 flex items-center justify-between shrink-0">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-slate-500 dark:text-slate-400">
             {t('calendar:validation.dayViolationsModal.howToFixText')}
           </p>
           <button

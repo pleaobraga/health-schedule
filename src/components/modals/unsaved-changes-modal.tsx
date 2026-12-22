@@ -1,8 +1,8 @@
 import { AlertTriangle, Save, Trash2, X } from 'lucide-react'
-import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation, Trans } from 'react-i18next'
 
+import { useModalDialog } from '../../hooks/use-modal-dialog'
 import { useScheduleStore } from '../../store/use-schedule-store'
 
 export function UnsavedChangesModal() {
@@ -14,16 +14,7 @@ export function UnsavedChangesModal() {
     discardChanges,
   } = useScheduleStore()
 
-  // Close on ESC
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && isUnsavedModalOpen) {
-        setUnsavedModalOpen(false)
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isUnsavedModalOpen, setUnsavedModalOpen])
+  const dialogRef = useModalDialog(isUnsavedModalOpen, () => setUnsavedModalOpen(false))
 
   if (!isUnsavedModalOpen) return null
 
@@ -43,6 +34,7 @@ export function UnsavedChangesModal() {
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="unsaved-modal-title"
@@ -52,7 +44,7 @@ export function UnsavedChangesModal() {
         {/* Header */}
         <div className="modal-header flex items-center justify-between px-6 py-4 border-b border-slate-100 dark:border-slate-800 bg-amber-50/60 dark:bg-amber-950/30 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 shadow-2xs">
+            <div className="w-10 h-10 rounded-xl bg-amber-100 dark:bg-amber-900/60 border border-amber-200 dark:border-amber-800 flex items-center justify-center text-amber-700 dark:text-amber-400 shrink-0 shadow-2xs">
               <AlertTriangle className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
@@ -73,7 +65,7 @@ export function UnsavedChangesModal() {
             onClick={handleCancel}
             title={t('common:actions.close')}
             aria-label={t('common:actions.close')}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
+            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition"
           >
             <X className="w-5 h-5" />
           </button>
