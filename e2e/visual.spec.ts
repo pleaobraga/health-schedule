@@ -1,6 +1,6 @@
-import { backgroundOf, expect, loginAsGuest, openRoute, test } from './support/fixtures'
+import { backgroundRgbOf, dayCell, expect, loginAsGuest, openRoute, test } from './support/fixtures'
 
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const MIN_CALENDAR_WIDTHS = { phone: [360, 390, 430], desktop: [768, 1024, 1280, 1510] }
 
@@ -32,10 +32,23 @@ const useTheme = async (page: Page, theme: 'dark' | 'light') => {
   await page.reload()
 }
 
-/** 0 is black and 255 is white; transparent counts as black */
-const brightnessOf = (color: string) => {
-  const [red = 0, green = 0, blue = 0, alpha = 1] = (color.match(/[\d.]+/g) ?? []).map(Number)
-  return ((red + green + blue) / 3) * alpha
+/** 0 is black and 255 is white */
+const brightnessOf = async (locator: Locator) => {
+  const [red = 0, green = 0, blue = 0] = await backgroundRgbOf(locator)
+  return (red + green + blue) / 3
+}
+
+const contrastBetween = async (one: Locator, other: Locator) => {
+  const luminances = await Promise.all(
+    [one, other].map(async (locator) => {
+      const [red = 0, green = 0, blue = 0] = (await backgroundRgbOf(locator)).map((channel) => {
+        const ratio = channel / 255
+        return ratio <= 0.04045 ? ratio / 12.92 : ((ratio + 0.055) / 1.055) ** 2.4
+      })
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+    }),
+  )
+  return (Math.max(...luminances) + 0.05) / (Math.min(...luminances) + 0.05)
 }
 
 test.describe('calendar cells', () => {
@@ -82,6 +95,25 @@ test.describe('calendar cells', () => {
   })
 })
 
+test('days of another month stand out from the current month in the light theme', async ({ page }) => {
+  await loginAsGuest(page)
+  await useTheme(page, 'light')
+  await openRoute(page, 'calendario')
+
+  expect(
+    await contrastBetween(dayCell(page, '2026-05-31'), dayCell(page, '2026-06-01')),
+  ).toBeGreaterThan(1.4)
+
+  await page.getByTestId('calendar-actions-dropdown-trigger').click()
+  await page.getByTestId('calendar-actions-dropdown-menu').getByText('Tela Cheia').click()
+  const fullscreenCell = (date: string) =>
+    page.getByTestId(`fullscreen-day-number-${date}`).locator('xpath=ancestor::div[contains(@class, "border-b")][1]')
+
+  expect(
+    await contrastBetween(fullscreenCell('2026-05-31'), fullscreenCell('2026-06-01')),
+  ).toBeGreaterThan(1.4)
+})
+
 test('the item name shows in the purchase history', async ({ page }) => {
   await loginAsGuest(page)
   await openRoute(page, 'compras')
@@ -116,7 +148,7 @@ test.describe('dark mode', () => {
     await page.addInitScript(() => localStorage.setItem('theme', 'dark'))
     await page.goto('./')
 
-    expect(brightnessOf(await backgroundOf(page.locator('html')))).toBeLessThan(40)
+    expect(await brightnessOf(page.locator('html'))).toBeLessThan(40)
   })
 
   test('the login theme stays after a guest enters', async ({ page }) => {
@@ -146,7 +178,7 @@ test.describe('dark mode', () => {
       for (const field of await fields.all()) {
         await field.focus()
         await expect
-          .poll(async () => brightnessOf(await backgroundOf(field)), { message: `${button} fields` })
+          .poll(() => brightnessOf(field), { message: `${button} fields` })
           .toBeLessThan(90)
       }
       await page.keyboard.press('Escape')

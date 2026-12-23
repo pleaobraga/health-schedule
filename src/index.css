@@ -287,7 +287,10 @@
   }
 
   /* Days outside current month */
-  html.dark #fullscreen-calendar-modal-container [class*="dark:bg-slate-950/50"],
+  html.dark #fullscreen-calendar-modal-container [class*="dark:bg-slate-950/50"] {
+    background-color: #e2e8f0 !important;
+  }
+
   html.dark #fullscreen-calendar-modal-container [class*="print:bg-slate-100"] {
     background-color: #f8fafc !important;
   }
@@ -305,6 +308,10 @@
   html.dark #fullscreen-calendar-modal-container [class*="dark:text-slate-500"],
   html.dark #fullscreen-calendar-modal-container [class*="dark:text-slate-600"] {
     color: #64748b !important;
+  }
+
+  html.dark #fullscreen-calendar-modal-container [class*="dark:bg-slate-950/50"] [class*="dark:text-slate-400"] {
+    color: #475569 !important;
   }
 
   /* Person chip text and color preservation */

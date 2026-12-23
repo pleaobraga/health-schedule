@@ -23,6 +23,13 @@ import { formatBRL } from '../../utils/shift-rate-utils'
 
 import type { ShiftDefinition } from '../../types'
 
+/** Days of another month are gray in the light theme and on paper, which needs a stronger text color */
+function getMutedTextColor(isCurrentMonth: boolean) {
+  return isCurrentMonth
+    ? 'text-slate-500 dark:text-slate-400 print:text-slate-400 dark:print:text-slate-400'
+    : 'text-slate-600 dark:text-slate-400 print:text-slate-600 dark:print:text-slate-600'
+}
+
 export function FullScreenCalendarModal() {
   const { t, i18n } = useTranslation(['calendar', 'common'])
   const {
@@ -238,6 +245,8 @@ export function FullScreenCalendarModal() {
                 return shiftDefinitions[0]
               }
 
+              const mutedTextColor = getMutedTextColor(dayInfo.isCurrentMonth)
+
               const sortedAssigned = hasMultiplePersons
                 ? [...assigned].sort((aId, bId) => {
                     const shiftA = getPersonShift(aId)
@@ -256,7 +265,7 @@ export function FullScreenCalendarModal() {
                   key={dayInfo.dateStr}
                   className={`border-b border-r border-slate-200 dark:border-slate-800 p-2 mobile:p-0 md:p-3 flex flex-col justify-between transition-colors min-h-[90px] print:min-h-[105px] print:p-1.5 print:border-slate-300 dark:print:border-slate-300 print:bg-white dark:print:bg-white ${
                     !dayInfo.isCurrentMonth
-                      ? 'bg-slate-100/60 dark:bg-slate-950/50 text-slate-600 dark:text-slate-400 print:bg-slate-100/70 dark:print:bg-slate-100/70 print:text-slate-400 dark:print:text-slate-400'
+                      ? `bg-slate-300 dark:bg-slate-950/50 print:bg-slate-200 dark:print:bg-slate-200 ${mutedTextColor}`
                       : dayInfo.isToday
                         ? 'bg-indigo-50/70 dark:bg-indigo-950/40 ring-1 ring-inset ring-indigo-200 dark:ring-indigo-800/60 hover:bg-indigo-100/50 dark:hover:bg-indigo-900/40 print:bg-white dark:print:bg-white'
                         : 'bg-white dark:bg-slate-900 hover:bg-slate-50/50 dark:hover:bg-slate-800/40 print:bg-white dark:print:bg-white'
@@ -306,13 +315,13 @@ export function FullScreenCalendarModal() {
                                   ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1 print:text-slate-900 dark:print:text-slate-900'
                                   : dayInfo.isCurrentMonth
                                     ? 'text-slate-800 dark:text-slate-200 print:text-slate-900 dark:print:text-slate-900 font-bold'
-                                    : 'text-slate-600 dark:text-slate-400 print:text-slate-400 dark:print:text-slate-400'
+                                    : mutedTextColor
                               }`
                             : dayInfo.isToday
                               ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1 print:text-slate-900 dark:print:text-slate-900'
                               : dayInfo.isCurrentMonth
                                 ? 'text-slate-800 dark:text-slate-200 print:text-slate-900 dark:print:text-slate-900 font-bold'
-                                : 'text-slate-600 dark:text-slate-400 print:text-slate-400 dark:print:text-slate-400'
+                                : mutedTextColor
                       }`}
                     >
                       {dayInfo.dayNumber}
@@ -357,7 +366,7 @@ export function FullScreenCalendarModal() {
                     {sortedAssigned.length === 0 ? (
                       dayShifts.length > 0 ? (
                         <div className="text-center py-1">
-                          <span className="text-xs text-slate-600 dark:text-slate-400 italic print:text-slate-400 dark:print:text-slate-400">
+                          <span className={`text-xs italic ${mutedTextColor}`}>
                             {t('calendar:dayCell.vacant')}
                           </span>
                         </div>

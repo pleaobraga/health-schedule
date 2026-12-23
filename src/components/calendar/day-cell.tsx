@@ -100,6 +100,11 @@ export function DayCell({
     return shiftDefinitions[0]
   }
 
+  // Days of another month are gray in the light theme, which needs a stronger text color
+  const mutedTextColor = isCurrentMonth
+    ? 'text-slate-500 dark:text-slate-400'
+    : 'text-slate-600 dark:text-slate-400'
+
   // Background styling when a person's availability or schedule is being highlighted
   const isTargetOfHighlight = highlightedPerson && isHighlightedPersonAvailable && isCurrentMonth
   const isTargetOfScheduledHighlight =
@@ -110,7 +115,7 @@ export function DayCell({
       data-testid={`day-cell-${dateStr}`}
       className={`min-h-[110px] md:min-h-[125px] border-b border-r border-slate-200 dark:border-slate-800 p-2 mobile:p-0 flex flex-col justify-between transition-all relative ${
         !isCurrentMonth
-          ? 'bg-slate-50/70 dark:bg-slate-950/40 text-slate-500 dark:text-slate-400'
+          ? `bg-slate-300 dark:bg-slate-950/40 ${mutedTextColor}`
           : isTargetOfScheduledHighlight
           ? 'bg-emerald-50/60 dark:bg-emerald-950/30 ring-2 ring-inset ring-emerald-500/60 dark:ring-emerald-400/50'
           : isTargetOfHighlight
@@ -163,13 +168,13 @@ export function DayCell({
                       ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1'
                       : isCurrentMonth
                       ? 'text-slate-800 dark:text-slate-200'
-                      : 'text-slate-500 dark:text-slate-400'
+                      : mutedTextColor
                   }`
                 : isToday
                 ? 'text-indigo-600 dark:text-indigo-400 font-bold px-1'
                 : isCurrentMonth
                 ? 'text-slate-800 dark:text-slate-200'
-                : 'text-slate-500 dark:text-slate-400'
+                : mutedTextColor
             }`}
           >
             {dayNumber}
@@ -255,7 +260,7 @@ export function DayCell({
             className={`mobile:hidden p-1 rounded-md text-xs transition flex items-center gap-0.5 ${
               hasEvents
                 ? 'text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/50 font-semibold'
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                : `${mutedTextColor} hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800`
             }`}
           >
             <CalendarIcon className="w-3.5 h-3.5" />
@@ -312,7 +317,11 @@ export function DayCell({
                   return (
                     <div
                       key={shift.id}
-                      className="flex items-center @max-[6rem]:justify-center gap-1.5 px-1.5 mobile:px-1 py-0.5 min-w-0 rounded-sm border border-dashed border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-400"
+                      className={`flex items-center @max-[6rem]:justify-center gap-1.5 px-1.5 mobile:px-1 py-0.5 min-w-0 rounded-sm border border-dashed ${
+                        isCurrentMonth
+                          ? 'border-slate-200 dark:border-slate-800'
+                          : 'border-slate-400 dark:border-slate-800'
+                      } ${mutedTextColor}`}
                     >
                       <span
                         className="@max-[6rem]:hidden text-[9px] font-bold uppercase px-1 py-0.2 rounded-sm shrink-0"
@@ -368,7 +377,7 @@ export function DayCell({
             ) : assignedPersonIds.length === 0 ? (
               activeShifts && activeShifts.length > 0 ? (
                 <div className="text-center py-1">
-                  <span className="text-[11px] text-slate-500 dark:text-slate-400 italic">
+                  <span className={`text-[11px] italic ${mutedTextColor}`}>
                     {t('calendar:dayCell.vacant')}
                   </span>
                 </div>

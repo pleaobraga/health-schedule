@@ -99,6 +99,22 @@ export async function chooseOption(page: Page, selectTestId: string, value: stri
   await page.getByTestId(`${selectTestId}-option-${value}`).click()
 }
 
+/**
+ * Background as [red, green, blue], 0 to 255. Computed styles keep Tailwind's `oklch()`, so the
+ * color is painted on a canvas to read it. Transparency is painted over black.
+ */
+export function backgroundRgbOf(locator: ReturnType<Page['locator']>) {
+  return locator.evaluate((element) => {
+    const context = document.createElement('canvas').getContext('2d')
+    if (!context) throw new Error('no canvas')
+    context.fillStyle = '#000'
+    context.fillRect(0, 0, 1, 1)
+    context.fillStyle = getComputedStyle(element).backgroundColor
+    context.fillRect(0, 0, 1, 1)
+    return [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+  })
+}
+
 export function backgroundOf(locator: ReturnType<Page['locator']>) {
   return locator.evaluate((element) => getComputedStyle(element).backgroundColor)
 }

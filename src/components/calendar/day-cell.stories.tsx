@@ -66,6 +66,13 @@ export const WithEventsRedDayNumber: Story = {
   },
 }
 
+export const OutsideMonth: Story = {
+  args: {
+    ...ReadingModeAssigned.args,
+    dayInfo: { ...baseDayInfo, dateStr: '2026-11-01', dayNumber: 1, isCurrentMonth: false },
+  },
+}
+
 export const EmptyDay: Story = {
   args: {
     ...ReadingModeAssigned.args,
